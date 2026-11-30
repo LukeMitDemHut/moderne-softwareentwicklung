@@ -7,7 +7,6 @@ from abc import ABC, abstractmethod
 from uuid import UUID
 
 from sqr.journey_management.domain.journey.journey import Journey
-from sqr.journey_management.domain.exceptions import JourneyNotFound
 
 
 class JourneyRepository(ABC):
@@ -29,5 +28,5 @@ class JourneyRepository(ABC):
 
         Raises:
             JourneyNotFound: If no journey with this identity exists.
-        """ith this identity, or raise JourneyNotFound if unknown."""
+        """
 
