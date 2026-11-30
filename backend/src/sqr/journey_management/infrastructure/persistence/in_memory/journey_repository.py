@@ -1,5 +1,6 @@
 from uuid import UUID
 
+from sqr.journey_management.domain.exceptions import JourneyNotFound
 from sqr.journey_management.domain.journey.journey import Journey
 
 
@@ -12,5 +13,8 @@ class InMemoryJourneyRepository:
     def save(self, journey: Journey) -> None:
         self._journeys[journey.id] = journey
 
-    def find_by_id(self, journey_id: UUID) -> Journey | None:
-        return self._journeys.get(journey_id)
+    def find_by_id(self, journey_id: UUID) -> Journey:
+        journey = self._journeys.get(journey_id)
+        if journey is None:
+            raise JourneyNotFound(f"No journey found with id '{journey_id}'")
+        return journey
