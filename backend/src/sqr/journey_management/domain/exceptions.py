@@ -8,3 +8,6 @@ class InvalidJourneyTimeframe(DomainError):
 
 class InvalidJourneyTitle(DomainError):
     """Title of the journey is invalid."""
+
+class JourneyNotFound(DomainError):
+    """Raised when a journey with the specified identity cannot be found."""
