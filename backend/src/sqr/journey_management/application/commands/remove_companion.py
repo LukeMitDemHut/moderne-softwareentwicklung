@@ -23,7 +23,7 @@ class RemoveCompanionHandler:
     def __init__(self, journey_repository: JourneyRepository):
         self._journeys = journey_repository
 
-    def execute(self, command: RemoveCompanion) -> Journey:
+    def execute(self, command: RemoveCompanion, now: datetime) -> Journey:
         journey = self._journeys.find_by_id(command.journey_id)
         actor_may_remove = command.actor_id in (
             command.companion_user_id,
@@ -33,5 +33,5 @@ class RemoveCompanionHandler:
             raise NotPermitted(
                 "Only the owner or the leaving companion may remove membership"
             )
-        journey.remove_companion(user_id=command.companion_user_id)
+        journey.remove_companion(user_id=command.companion_user_id, now=now)
         return journey

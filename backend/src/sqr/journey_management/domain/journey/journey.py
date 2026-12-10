@@ -9,6 +9,8 @@ from sqr.journey_management.domain.exceptions import (
     OwnerCannotBeRemoved,
     UserAlreadyCompanion,
 )
+from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
+from sqr.journey_management.domain.journey.events.companion_removed import CompanionRemoved
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
 
@@ -67,9 +69,16 @@ class Journey:
         return tuple(self._companions)
 
     def share_journey(
-        self, user_id: UUID, role: str = "COMPANION", permission: str = "read"
+        self,
+        user_id: UUID,
+        now: datetime,
+        role: str = "COMPANION",
+        permission: str = "read",
     ) -> None:
-        """Adds a companion. Invariant: a user appears at most once per journey."""
+        """Adds a companion. Invariant: a user appears at most once per journey.
+
+        Records CompanionAdded — the owner membership is part of JourneyCreated,
+        not announced separately."""
         if any(companion.user_id == user_id for companion in self._companions):
             raise UserAlreadyCompanion(
                 f"User '{user_id}' is already a companion of this journey"
@@ -77,10 +86,21 @@ class Journey:
         self._companions.append(
             JourneyCompanion(user_id=user_id, role=role, permission=permission)
         )
+        self.events.append(
+            CompanionAdded(
+                journey_id=self.id,
+                companion_user_id=user_id,
+                role=role,
+                permission=permission,
+                occurred_at=now,
+            )
+        )
 
-    def remove_companion(self, user_id: UUID) -> None:
+    def remove_companion(self, user_id: UUID, now: datetime) -> None:
         """Removes a member. Invariants: the owner cannot be removed;
-        removing an unknown user raises CompanionNotFound."""
+        removing an unknown user raises CompanionNotFound.
+
+        Records CompanionRemoved — only when the removal actually happened."""
         companion = next(
             (companion for companion in self._companions if companion.user_id == user_id),
             None,
@@ -90,6 +110,13 @@ class Journey:
         if companion.role == "OWNER":
             raise OwnerCannotBeRemoved("A journey always keeps its owner")
         self._companions.remove(companion)
+        self.events.append(
+            CompanionRemoved(
+                journey_id=self.id,
+                companion_user_id=user_id,
+                occurred_at=now,
+            )
+        )
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Journey) and self.id == other.id

@@ -25,12 +25,13 @@ class AddCompanionHandler:
     def __init__(self, journey_repository: JourneyRepository):
         self._journeys = journey_repository
 
-    def execute(self, command: AddCompanion) -> Journey:
+    def execute(self, command: AddCompanion, now: datetime) -> Journey:
         journey = self._journeys.find_by_id(command.journey_id)
         if command.actor_id != journey.owner.user_id:
             raise NotPermitted("Only the journey owner may add companions")
         journey.share_journey(
             user_id=command.companion_user_id,
+            now=now,
             role=command.role,
             permission=command.permission,
         )
