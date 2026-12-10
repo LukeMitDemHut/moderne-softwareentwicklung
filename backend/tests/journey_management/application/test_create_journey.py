@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -17,6 +17,7 @@ from sqr.journey_management.infrastructure.persistence.in_memory.journey_reposit
 )
 
 NOW = datetime(2026, 12, 1, 10, 0)
+USER_ID = UUID("11111111-1111-1111-1111-111111111111")  # stub: the acting user
 
 
 def test_handler_persists_the_created_journey():
@@ -24,12 +25,18 @@ def test_handler_persists_the_created_journey():
     handler = CreateJourneyHandler(repo)
 
     journey = handler.execute(
-        CreateJourney(title="Lissabon", start_date=date(2030, 1, 1), end_date=date(2030, 1, 5)),
+        CreateJourney(
+            user_id=USER_ID,
+            title="Lissabon",
+            start_date=date(2030, 1, 1),
+            end_date=date(2030, 1, 5),
+        ),
         now=NOW,
     )
 
     assert isinstance(journey, Journey)
     assert repo.find_by_id(journey.id) is journey
+    assert journey.owner.user_id == USER_ID
 
 
 def test_handler_uses_the_injected_moment():
@@ -37,7 +44,12 @@ def test_handler_uses_the_injected_moment():
     handler = CreateJourneyHandler(repo)
 
     journey = handler.execute(
-        CreateJourney(title="Lissabon", start_date=date(2030, 1, 1), end_date=date(2030, 1, 5)),
+        CreateJourney(
+            user_id=USER_ID,
+            title="Lissabon",
+            start_date=date(2030, 1, 1),
+            end_date=date(2030, 1, 5),
+        ),
         now=NOW,
     )
 
@@ -48,7 +60,10 @@ def test_handler_does_not_swallow_domain_errors():
     repo = InMemoryJourneyRepository()
     handler = CreateJourneyHandler(repo)
     command = CreateJourney(
-        title="Lissabon", start_date=date(2026, 1, 1), end_date=date(2030, 1, 5)
+        user_id=USER_ID,
+        title="Lissabon",
+        start_date=date(2026, 1, 1),
+        end_date=date(2030, 1, 5),
     )
 
     with pytest.raises(InvalidJourneyTimeframe):

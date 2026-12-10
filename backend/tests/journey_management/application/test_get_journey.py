@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 
@@ -11,11 +11,12 @@ from sqr.journey_management.infrastructure.persistence.in_memory.journey_reposit
 )
 
 NOW = datetime(2026, 12, 1, 10, 0)
+USER_ID = UUID("11111111-1111-1111-1111-111111111111")
 
 
 def test_handler_returns_the_stored_journey():
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW)
+    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, USER_ID)
     repo.save(journey)
     handler = GetJourneyHandler(repo)
 
