@@ -38,7 +38,8 @@ def test_the_owner_adds_a_companion():
             companion_user_id=COMPANION_ID,
             role="COMPANION",
             permission="read",
-        )
+        ),
+        now=NOW,
     )
 
     assert {companion.user_id for companion in updated.companions} == {
@@ -65,7 +66,8 @@ def test_only_the_owner_can_add_companions():
                 companion_user_id=COMPANION_ID,
                 role="COMPANION",
                 permission="read",
-            )
+            ),
+            now=NOW,
         )
 
     assert {companion.user_id for companion in journey.companions} == {OWNER_ID}
@@ -75,12 +77,14 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain():
     repo, journey = _arrange()
     handler = AddCompanionHandler(repo)
     handler.execute(
-        AddCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID)
+        AddCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID),
+        now=NOW,
     )
 
     with pytest.raises(UserAlreadyCompanion):
         handler.execute(
             AddCompanion(
                 actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID
-            )
+            ),
+            now=NOW,
         )

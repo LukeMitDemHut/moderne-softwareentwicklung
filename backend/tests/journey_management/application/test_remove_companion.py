@@ -27,7 +27,7 @@ def _arrange(with_extra_companion: bool = False):
     repo = InMemoryJourneyRepository()
     journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
     if with_extra_companion:
-        journey.share_journey(COMPANION_ID, role="COMPANION", permission="read")
+        journey.share_journey(COMPANION_ID, now=NOW, role="COMPANION", permission="read")
     repo.save(journey)
     return repo, journey
 
@@ -37,7 +37,10 @@ def test_the_owner_removes_another_companion():
     handler = RemoveCompanionHandler(repo)
 
     updated = handler.execute(
-        RemoveCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID)
+        RemoveCompanion(
+            actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID
+        ),
+        now=NOW,
     )
 
     assert {companion.user_id for companion in updated.companions} == {OWNER_ID}
@@ -52,7 +55,8 @@ def test_a_companion_can_remove_themselves():
     updated = handler.execute(
         RemoveCompanion(
             actor_id=COMPANION_ID, journey_id=journey.id, companion_user_id=COMPANION_ID
-        )
+        ),
+        now=NOW,
     )
 
     assert {companion.user_id for companion in updated.companions} == {OWNER_ID}
@@ -68,7 +72,8 @@ def test_nobody_else_may_remove_a_companion():
                 actor_id=uuid4(),  # neither the owner nor the target
                 journey_id=journey.id,
                 companion_user_id=COMPANION_ID,
-            )
+            ),
+            now=NOW,
         )
 
     assert {companion.user_id for companion in journey.companions} == {
@@ -83,7 +88,10 @@ def test_an_unknown_journey_is_propagated_from_the_port():
 
     with pytest.raises(JourneyNotFound):
         handler.execute(
-            RemoveCompanion(actor_id=OWNER_ID, journey_id=uuid4(), companion_user_id=COMPANION_ID)
+            RemoveCompanion(
+                actor_id=OWNER_ID, journey_id=uuid4(), companion_user_id=COMPANION_ID
+            ),
+            now=NOW,
         )
 
 
@@ -97,5 +105,6 @@ def test_the_owner_cannot_leave_their_own_journey():
         handler.execute(
             RemoveCompanion(
                 actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=OWNER_ID
-            )
+            ),
+            now=NOW,
         )

@@ -9,7 +9,7 @@ from sqr.journey_management.domain.exceptions import (
     OwnerCannotBeRemoved,
     UserAlreadyCompanion,
 )
-from sqr.journey_management.domain.journey.events import JourneyCreated
+from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
 
 
