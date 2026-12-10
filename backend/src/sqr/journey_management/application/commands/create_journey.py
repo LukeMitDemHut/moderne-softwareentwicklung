@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import date, datetime
+from uuid import UUID
 
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.repositories import JourneyRepository
@@ -9,8 +10,9 @@ from sqr.journey_management.domain.repositories import JourneyRepository
 
 @dataclass(frozen=True)
 class CreateJourney:
-    """The user's intent: a title and the planned timeframe."""
+    """The user's intent: who creates the journey, its title and timeframe."""
 
+    user_id: UUID
     title: str
     start_date: date
     end_date: date
@@ -24,6 +26,7 @@ class CreateJourneyHandler:
 
     def execute(self, command: CreateJourney, now: datetime) -> Journey:
         journey = Journey.create(
+            user_id=command.user_id,
             title=command.title,
             start_date=command.start_date,
             end_date=command.end_date,

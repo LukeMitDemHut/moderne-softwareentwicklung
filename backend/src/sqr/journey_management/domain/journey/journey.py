@@ -3,10 +3,14 @@ from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    CompanionNotFound,
     InvalidJourneyTimeframe,
     InvalidJourneyTitle,
+    OwnerCannotBeRemoved,
+    UserAlreadyCompanion,
 )
 from sqr.journey_management.domain.journey.events import JourneyCreated
+from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
 
 
 @dataclass(eq=False)  # entity: equality by identity, not by field values
@@ -16,10 +20,11 @@ class Journey:
     start_date: date
     end_date: date
     events: list[JourneyCreated] = field(default_factory=list)
+    _companions: list[JourneyCompanion] = field(default_factory=list)
 
     @classmethod
     def create(
-        cls, title: str, start_date: date, end_date: date, now: datetime
+        cls, title: str, start_date: date, end_date: date, now: datetime, user_id: UUID
     ) -> "Journey":
         today = now.date()
         if start_date <= today:
@@ -29,7 +34,15 @@ class Journey:
         title = title.strip()
         if not title:
             raise InvalidJourneyTitle("Title must not be empty")
-        journey = cls(id=uuid4(), title=title, start_date=start_date, end_date=end_date)
+        journey = cls(
+            id=uuid4(),
+            title=title,
+            start_date=start_date,
+            end_date=end_date,
+            _companions=[
+                JourneyCompanion(user_id=user_id, role="OWNER", permission="write")
+            ],
+        )
         journey.events.append(
             JourneyCreated(
                 journey_id=journey.id,
@@ -40,6 +53,43 @@ class Journey:
             )
         )
         return journey
+
+    @property
+    def owner(self) -> JourneyCompanion:
+        """The member holding the OWNER role — invariant: exactly one exists."""
+        return next(
+            companion for companion in self._companions if companion.role == "OWNER"
+        )
+
+    @property
+    def companions(self) -> tuple[JourneyCompanion, ...]:
+        """Read-only view of all members, the owner included."""
+        return tuple(self._companions)
+
+    def share_journey(
+        self, user_id: UUID, role: str = "COMPANION", permission: str = "read"
+    ) -> None:
+        """Adds a companion. Invariant: a user appears at most once per journey."""
+        if any(companion.user_id == user_id for companion in self._companions):
+            raise UserAlreadyCompanion(
+                f"User '{user_id}' is already a companion of this journey"
+            )
+        self._companions.append(
+            JourneyCompanion(user_id=user_id, role=role, permission=permission)
+        )
+
+    def remove_companion(self, user_id: UUID) -> None:
+        """Removes a member. Invariants: the owner cannot be removed;
+        removing an unknown user raises CompanionNotFound."""
+        companion = next(
+            (companion for companion in self._companions if companion.user_id == user_id),
+            None,
+        )
+        if companion is None:
+            raise CompanionNotFound(f"No member with user_id '{user_id}'")
+        if companion.role == "OWNER":
+            raise OwnerCannotBeRemoved("A journey always keeps its owner")
+        self._companions.remove(companion)
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Journey) and self.id == other.id
