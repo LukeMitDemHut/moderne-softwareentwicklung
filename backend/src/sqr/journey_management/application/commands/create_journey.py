@@ -1,0 +1,33 @@
+"""Create Journey: the intent to plan a new trip, and the use case that fulfils it."""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+
+from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.repositories import JourneyRepository
+
+
+@dataclass(frozen=True)
+class CreateJourney:
+    """The user's intent: a title and the planned timeframe."""
+
+    title: str
+    start_date: date
+    end_date: date
+
+
+class CreateJourneyHandler:
+    """Orchestrates the use case: hand the intent to the domain, then persist."""
+
+    def __init__(self, journey_repository: JourneyRepository):
+        self._journeys = journey_repository
+
+    def execute(self, command: CreateJourney, now: datetime) -> Journey:
+        journey = Journey.create(
+            title=command.title,
+            start_date=command.start_date,
+            end_date=command.end_date,
+            now=now,
+        )
+        self._journeys.save(journey)
+        return journey
