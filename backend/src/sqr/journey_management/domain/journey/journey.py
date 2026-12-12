@@ -11,6 +11,7 @@ from sqr.journey_management.domain.exceptions import (
 )
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import CompanionRemoved
+from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
 
@@ -21,7 +22,7 @@ class Journey:
     title: str
     start_date: date
     end_date: date
-    events: list[JourneyCreated] = field(default_factory=list)
+    events: list[DomainEvent] = field(default_factory=list)
     _companions: list[JourneyCompanion] = field(default_factory=list)
 
     @classmethod
