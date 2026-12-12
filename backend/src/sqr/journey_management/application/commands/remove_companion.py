@@ -34,4 +34,5 @@ class RemoveCompanionHandler:
                 "Only the owner or the leaving companion may remove membership"
             )
         journey.remove_companion(user_id=command.companion_user_id, now=now)
+        self._journeys.save(journey)
         return journey

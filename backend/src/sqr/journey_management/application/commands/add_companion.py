@@ -35,4 +35,5 @@ class AddCompanionHandler:
             role=command.role,
             permission=command.permission,
         )
+        self._journeys.save(journey)
         return journey
