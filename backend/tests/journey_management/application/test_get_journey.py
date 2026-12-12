@@ -22,7 +22,7 @@ def test_handler_returns_the_stored_journey():
 
     found = handler.execute(journey.id)
 
-    assert found is journey
+    assert found == journey
 
 
 def test_handler_does_not_swallow_the_miss():

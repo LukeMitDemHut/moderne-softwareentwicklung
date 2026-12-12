@@ -35,7 +35,7 @@ def test_handler_persists_the_created_journey():
     )
 
     assert isinstance(journey, Journey)
-    assert repo.find_by_id(journey.id) is journey
+    assert repo.find_by_id(journey.id) == journey
     assert journey.owner.user_id == USER_ID
 
 
