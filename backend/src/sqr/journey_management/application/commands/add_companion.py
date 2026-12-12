@@ -1,6 +1,7 @@
 """Add Companion: the intent to invite a user into a journey. Owners only."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from sqr.journey_management.application.errors import NotPermitted

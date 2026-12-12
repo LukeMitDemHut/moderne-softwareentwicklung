@@ -1,6 +1,7 @@
 """Remove Companion: leaving a journey yourself, or removing a member as the owner."""
 
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
 
 from sqr.journey_management.application.errors import NotPermitted
