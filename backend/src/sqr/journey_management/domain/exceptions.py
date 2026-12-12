@@ -9,5 +9,18 @@ class InvalidJourneyTimeframe(DomainError):
 class InvalidJourneyTitle(DomainError):
     """Title of the journey is invalid."""
 
+
 class JourneyNotFound(DomainError):
     """Raised when a journey with the specified identity cannot be found."""
+
+
+class CompanionNotFound(DomainError):
+    """Raised when a companion operation targets a user who is not a journey member."""
+
+
+class UserAlreadyCompanion(DomainError):
+    """Raised when a user is added to a journey they already belong to."""
+
+
+class OwnerCannotBeRemoved(DomainError):
+    """Raised when removing the owner companion — a journey always keeps its owner."""

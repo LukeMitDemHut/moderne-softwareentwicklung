@@ -46,7 +46,18 @@ EOF
         ;;
     test)
         shift
-        docker compose run --rm app /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
+        # One command, one story (ADR 0004): pytest and the mypy type check share
+        # `./dev test`, and the command passes only when both pass — a type
+        # finding fails the gate exactly like a failing test.
+        docker compose run --rm app sh -c '
+            /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
+            pytest_status=$?
+            echo ""
+            echo "--- mypy ---"
+            /opt/venv/bin/mypy
+            mypy_status=$?
+            test "$pytest_status" -eq 0 && test "$mypy_status" -eq 0
+        ' _ "$@"
         ;;
     lint)
         shift
