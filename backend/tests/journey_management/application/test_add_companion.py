@@ -88,3 +88,27 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain():
             ),
             now=NOW,
         )
+
+
+def test_the_added_companion_is_persisted_through_the_repository():
+    repo = InMemoryJourneyRepository()
+    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    repo.save(journey)
+    handler = AddCompanionHandler(repo)
+
+    handler.execute(
+        AddCompanion(
+            actor_id=OWNER_ID,
+            journey_id=journey.id,
+            companion_user_id=COMPANION_ID,
+            role="COMPANION",
+            permission="read",
+        ),
+        now=NOW,
+    )
+
+    stored = repo.find_by_id(journey.id)
+    assert {companion.user_id for companion in stored.companions} == {
+        OWNER_ID,
+        COMPANION_ID,
+    }

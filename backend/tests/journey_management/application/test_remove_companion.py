@@ -108,3 +108,21 @@ def test_the_owner_cannot_leave_their_own_journey():
             ),
             now=NOW,
         )
+
+
+def test_the_removed_companion_is_persisted_through_the_repository():
+    repo = InMemoryJourneyRepository()
+    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    journey.share_journey(COMPANION_ID, now=NOW, role="COMPANION", permission="read")
+    repo.save(journey)
+    handler = RemoveCompanionHandler(repo)
+
+    handler.execute(
+        RemoveCompanion(
+            actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID
+        ),
+        now=NOW,
+    )
+
+    stored = repo.find_by_id(journey.id)
+    assert {companion.user_id for companion in stored.companions} == {OWNER_ID}
