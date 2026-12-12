@@ -2,7 +2,6 @@ from dataclasses import dataclass
 from datetime import date, datetime
 from uuid import UUID
 
-
 from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 
 

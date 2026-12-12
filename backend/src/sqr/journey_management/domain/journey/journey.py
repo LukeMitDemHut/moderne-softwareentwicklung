@@ -10,7 +10,9 @@ from sqr.journey_management.domain.exceptions import (
     UserAlreadyCompanion,
 )
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
-from sqr.journey_management.domain.journey.events.companion_removed import CompanionRemoved
+from sqr.journey_management.domain.journey.events.companion_removed import (
+    CompanionRemoved,
+)
 from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
