@@ -46,7 +46,7 @@ The developer script is the command interface CI depends on. CI must always be a
 | Command | Effect | Used by |
 |---------|--------|---------|
 | `./dev lint` | Run ruff over the codebase, non-interactive, non-zero exit on findings | Stage 1, Stage 2 |
-| `./dev test` | Run the **entire** test suite (backend + frontend + E2E) inside the compose environment | Stage 2, Stage 3 |
+| `./dev test` | Run the **entire** test suite (backend + frontend + E2E) **and the mypy type check** inside the compose environment. The command passes only when pytest **and** mypy both pass (ADR 0004) | Stage 2, Stage 3 |
 | `./dev test-backend` / `./dev test-frontend` | Test one part only | Developers (optional CI use) |
 | `./dev build` | Build the runtime image(s) | Stage 3, developers |
 | `./dev up / down` | Start/stop the full multi-service environment | Superset used by the above |
