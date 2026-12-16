@@ -1,4 +1,4 @@
-"""Providers: what the HTTP adapter needs per request, from the composition root's state."""
+"""Providers: what the HTTP adapter needs per request."""
 
 from typing import Annotated
 
@@ -9,12 +9,12 @@ from sqr.journey_management.domain.repositories import JourneyRepository
 
 
 def get_journey_repository(request: Request) -> JourneyRepository:
-    """The port as chosen by the composition root — the adapter never appears here."""
+    """Fetches the application's journey repository."""
     return request.app.state.journey_repository
 
 
 def get_journey_handler(
     journeys: Annotated[JourneyRepository, Depends(get_journey_repository)],
 ) -> GetJourneyHandler:
-    """Built per request: the handler is stateless, so construction is free."""
+    """Builds the GetJourney handler for this request."""
     return GetJourneyHandler(journeys)

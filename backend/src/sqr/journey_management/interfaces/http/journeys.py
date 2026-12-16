@@ -1,4 +1,4 @@
-"""HTTP adapter of the journey management context: its use cases, route by route."""
+"""HTTP adapter of the journey management context: routes for its use cases."""
 
 from typing import Annotated
 from uuid import UUID
@@ -17,6 +17,6 @@ def get_journey(
     journey_id: UUID,
     handler: Annotated[GetJourneyHandler, Depends(get_journey_handler)],
 ) -> JourneyReadModel:
-    """Answers the GetJourney use case with the journey's published view."""
+    """Answers the GetJourney use case with the journey's HTTP view."""
     journey = handler.execute(journey_id)
     return JourneyReadModel.from_domain(journey)

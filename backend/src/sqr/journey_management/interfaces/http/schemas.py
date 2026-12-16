@@ -1,7 +1,4 @@
-"""Read models: the published HTTP vocabulary of the journey management context.
-
-A one-way view of the aggregates: built from them, never handed back to them.
-"""
+"""Read models: what the HTTP interface publishes."""
 
 from datetime import date
 from uuid import UUID
@@ -13,7 +10,7 @@ from sqr.journey_management.domain.journey.journey_companion import JourneyCompa
 
 
 class CompanionReadModel(BaseModel):
-    """One journey member: local vocabulary, the user only by identity."""
+    """The HTTP view of one journey member."""
 
     user_id: UUID
     role: str
@@ -29,7 +26,7 @@ class CompanionReadModel(BaseModel):
 
 
 class JourneyReadModel(BaseModel):
-    """The GetJourney use case's published view of the journey aggregate."""
+    """The HTTP view of a journey."""
 
     id: UUID
     title: str
