@@ -1,11 +1,17 @@
 """Providers: what the HTTP adapter needs per request."""
 
 from typing import Annotated
+from uuid import UUID
 
 from fastapi import Depends, Request
 
 from sqr.journey_management.application.queries.get_journey import GetJourneyHandler
 from sqr.journey_management.domain.repositories import JourneyRepository
+
+
+def get_actor(request: Request) -> UUID:
+    """Resolves the acting user for this request."""
+    return request.app.state.current_actor(request)
 
 
 def get_journey_repository(request: Request) -> JourneyRepository:
