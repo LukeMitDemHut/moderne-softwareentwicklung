@@ -2,6 +2,7 @@
 
 from fastapi import FastAPI
 
+from sqr.composition_root.identification import current_actor_from_header
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
@@ -12,6 +13,7 @@ from sqr.journey_management.interfaces.http.journeys import router as journeys_r
 def create_app() -> FastAPI:
     """Assembles the application object that every adapter shares."""
     app = FastAPI()
+    app.state.current_actor = current_actor_from_header
     app.state.journey_repository = InMemoryJourneyRepository()
 
     @app.get("/api/health")
