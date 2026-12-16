@@ -1,5 +1,5 @@
 from datetime import date, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
 
@@ -44,3 +44,11 @@ def test_get_journey_returns_the_read_model_of_a_seeded_journey():
             }
         ],
     }
+
+
+def test_an_unknown_journey_id_answers_not_found():
+    client = TestClient(create_app())
+
+    response = client.get(f"/api/journey_management/get_journey/{uuid4()}")
+
+    assert response.status_code == 404
