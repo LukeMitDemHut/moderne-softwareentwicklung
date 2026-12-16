@@ -6,6 +6,8 @@ from uuid import UUID
 
 from sqr.journey_management.application.errors import NotPermitted
 from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.domain.repositories import JourneyRepository
 
 
@@ -16,8 +18,8 @@ class AddCompanion:
     actor_id: UUID
     journey_id: UUID
     companion_user_id: UUID
-    role: str = "COMPANION"
-    permission: str = "read"
+    role: Role = Role.COMPANION
+    permission: Permission = Permission.READ
 
 
 class AddCompanionHandler:

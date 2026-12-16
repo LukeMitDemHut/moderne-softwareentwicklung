@@ -13,6 +13,8 @@ from sqr.journey_management.domain.exceptions import (
     OwnerCannotBeRemoved,
 )
 from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
@@ -27,7 +29,7 @@ def _arrange(with_extra_companion: bool = False):
     repo = InMemoryJourneyRepository()
     journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
     if with_extra_companion:
-        journey.share_journey(COMPANION_ID, now=NOW, role="COMPANION", permission="read")
+        journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
     repo.save(journey)
     return repo, journey
 
@@ -113,7 +115,7 @@ def test_the_owner_cannot_leave_their_own_journey():
 def test_the_removed_companion_is_persisted_through_the_repository():
     repo = InMemoryJourneyRepository()
     journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
-    journey.share_journey(COMPANION_ID, now=NOW, role="COMPANION", permission="read")
+    journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
     repo.save(journey)
     handler = RemoveCompanionHandler(repo)
 
