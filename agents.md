@@ -64,6 +64,13 @@ are not rules about any one feature, framework, or discussion.
    carry the developer's reasoning, written by them (or dictated and merely
    typeset by the agent on explicit request). Reasoning the developer cannot
    personally defend does not enter version control through the agent's hand.
+7. **Code comments describe; project documents decide.** Docstrings and inline
+   comments state what the code is and does, for a reader of the code. The
+   agent's design narrative — rationale, alternatives, history, process, and
+   references to other documents — stays out of the code's docs; it lives in
+   ADRs, commit messages or the conversation. The one exception lives at the
+   exact line that forces it: a short comment stating why that line exists,
+   nothing more.
 
 ### Engineering Principles
 
