@@ -60,8 +60,6 @@ Companions are local data and require no additional processing. The most likely 
 
 Including companions therefore avoids introducing another request for data that is already available and has a concrete use.
 
-One assumption is that all companions can currently be shown to every user. This is deliberate and short-lived: authorization will quickly follow — at first as a stub acting user rather than real authentication — and will then decide what a response may reveal to whom.
-
 ### Scope of the read model
 
 The read-model boundary currently sits at the context level (`/journey_management`), not around individual use cases. There is one query endpoint serving the context.
