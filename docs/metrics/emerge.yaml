@@ -1,0 +1,25 @@
+project_name: sqr
+loglevel: info
+analyses:
+  - analysis_name: sqr backend
+    source_directory: /repo/backend/src
+    only_permit_languages:
+      - py
+    only_permit_file_extensions:
+      - .py
+    ignore_dependencies_containing:
+      - dataclasses
+      - datetime
+      - uuid
+      - abc
+      - copy
+    file_scan:
+      - number_of_methods
+      - source_lines_of_code
+      - dependency_graph
+      - fan_in_out
+      - louvain_modularity
+    export:
+      - directory: /repo/docs/metrics/emerge-out
+      - json
+      - d3
