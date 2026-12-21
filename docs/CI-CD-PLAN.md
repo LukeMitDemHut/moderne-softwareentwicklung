@@ -51,6 +51,7 @@ The developer script is the command interface CI depends on. CI must always be a
 | `./dev build` | Build the runtime image(s) | Stage 3, developers |
 | `./dev up / down` | Start/stop the full multi-service environment | Superset used by the above |
 | `./dev logs` | Follow the environments logs (`logs -f`, optional service filter) | Developers |
+| `./dev npm` | Run npm inside the frontend container (passthrough, e.g. `./dev npm install`) | Developers |
 | `./dev release` | Tag the current commit and push the tag | Developers (triggers Stage 3) |
 
 Constraints: `./dev` must itself set up its prerequisites (compose build before running tests inside containers), must be deterministic in CI (no interactive prompts), and must report failures via exit codes. If `./dev` changes its interface, CI must be updated in the same change.
