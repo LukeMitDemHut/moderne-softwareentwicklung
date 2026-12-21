@@ -60,7 +60,19 @@ EOF
         frontend_status=$?
         ./dev type-check
         typecheck_status=$?
-        test "$backend_status" -eq 0 && test "$frontend_status" -eq 0 && test "$typecheck_status" -eq 0
+        ./dev test-e2e
+        e2e_status=$?
+        test "$backend_status" -eq 0 && test "$frontend_status" -eq 0 && test "$typecheck_status" -eq 0 && test "$e2e_status" -eq 0
+        ;;
+    test-e2e)
+        ./dev up
+        i=0
+        until docker compose exec -T frontend /bin/sh -c 'wget -q -O /dev/null http://127.0.0.1:5173/' 2>/dev/null; do
+            i=$((i + 1))
+            test "$i" -lt 30 || { echo "frontend dev server not ready"; exit 1; }
+            sleep 1
+        done
+        docker compose run --rm e2e npx playwright test
         ;;
     test-backend)
         shift
