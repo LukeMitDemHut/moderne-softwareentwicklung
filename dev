@@ -53,19 +53,29 @@ EOF
         ./dev up "$@"
         ;;
     test)
+        # One gate, many parts: every part runs; the exit code is the AND of all parts.
+        ./dev test-backend
+        backend_status=$?
+        ./dev test-frontend
+        frontend_status=$?
+        ./dev type-check
+        typecheck_status=$?
+        test "$backend_status" -eq 0 && test "$frontend_status" -eq 0 && test "$typecheck_status" -eq 0
+        ;;
+    test-backend)
         shift
-        # One command, one story (ADR 0004): pytest and the mypy type check share
-        # `./dev test`, and the command passes only when both pass — a type
-        # finding fails the gate exactly like a failing test.
-        docker compose run --rm app sh -c '
-            /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
-            pytest_status=$?
-            echo ""
-            echo "--- mypy ---"
-            /opt/venv/bin/mypy
-            mypy_status=$?
-            test "$pytest_status" -eq 0 && test "$mypy_status" -eq 0
-        ' _ "$@"
+        docker compose run --rm app /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
+        ;;
+    test-frontend)
+        shift
+        docker compose run --rm frontend npm run test:unit -- run "$@"
+        ;;
+    type-check)
+        docker compose run --rm app /opt/venv/bin/mypy
+        mypy_status=$?
+        docker compose run --rm frontend npm run type-check
+        vue_status=$?
+        test "$mypy_status" -eq 0 && test "$vue_status" -eq 0
         ;;
     lint)
         shift
