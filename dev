@@ -42,6 +42,10 @@ EOF
         shift
         docker compose logs -f "$@"
         ;;
+    npm)
+        shift
+        docker compose run --rm frontend npm "$@"
+        ;;
     rebuild)
         shift
         ./dev down "$@"
