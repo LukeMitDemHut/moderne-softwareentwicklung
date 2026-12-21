@@ -46,10 +46,11 @@ The developer script is the command interface CI depends on. CI must always be a
 | Command | Effect | Used by |
 |---------|--------|---------|
 | `./dev lint` | Run ruff over the codebase, non-interactive, non-zero exit on findings | Stage 1, Stage 2 |
-| `./dev test` | Run every test part — backend tests, frontend tests, and the type check — inside the compose environment. Passes only when **all parts** pass | Stage 2, Stage 3 |
+| `./dev test` | Run every test part — backend tests, frontend tests, the type check, and E2E against the running compose environment. Passes only when **all parts** pass | Stage 2, Stage 3 |
 | `./dev test-backend` | pytest over the backend, with coverage; arguments pass through to pytest | Developers |
 | `./dev test-frontend` | vitest over the frontend; arguments pass through as filters | Developers |
 | `./dev type-check` | mypy (backend) + vue-tsc (frontend) — the combined type gate | Developers (part of `./dev test`) |
+| `./dev test-e2e` | Playwright against the running compose environment (starts the services first) | Developers (part of `./dev test`) |
 | `./dev build` | Build the runtime image(s) | Stage 3, developers |
 | `./dev up / down` | Start/stop the full multi-service environment | Superset used by the above |
 | `./dev logs` | Follow the environments logs (`logs -f`, optional service filter) | Developers |

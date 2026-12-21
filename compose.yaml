@@ -21,3 +21,13 @@ services:
       - "5173:5173"
     volumes:
       - "./frontend:/app"
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    container_name: sqr-e2e
+    working_dir: /app
+    ipc: host
+    volumes:
+      - "./frontend:/app"
+    depends_on:
+      - app
+      - frontend
