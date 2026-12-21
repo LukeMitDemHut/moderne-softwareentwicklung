@@ -38,6 +38,10 @@ EOF
         shift
         ./dev check-env && docker compose restart "$@"
         ;;
+    logs)
+        shift
+        docker compose logs -f "$@"
+        ;;
     rebuild)
         shift
         ./dev down "$@"
