@@ -45,7 +45,7 @@ The developer script is the command interface CI depends on. CI must always be a
 
 | Command | Effect | Used by |
 |---------|--------|---------|
-| `./dev lint` | Run ruff over the codebase, non-interactive, non-zero exit on findings | Stage 1, Stage 2 |
+| `./dev lint` | Run the lint gate — ruff for the backend, oxlint + eslint for the frontend; arguments pass through to ruff | Stage 1, Stage 2 |
 | `./dev test` | Run every test part — backend tests, frontend tests, the type check, and E2E against the running compose environment. Passes only when **all parts** pass | Stage 2, Stage 3 |
 | `./dev test-backend` | pytest over the backend, with coverage; arguments pass through to pytest | Developers |
 | `./dev test-frontend` | vitest over the frontend; arguments pass through as filters | Developers |
@@ -68,7 +68,8 @@ Constraints: `./dev` must itself set up its prerequisites (compose build before 
 
 ## 6. Lint Strategy (Stages 1 & 2)
 
-- **Tool:** ruff (lint + formatting rules), configured in `backend/pyproject.toml`
+- **Tool (backend):** ruff (lint + formatting rules), configured in `backend/pyproject.toml`
+- **Tool (frontend):** oxlint + eslint, rule presets scaffolded with the Vue project (`frontend/eslint.config.ts`); enforced by the same `./dev lint` gate, which needs the derived frontend dependencies — the lint workflow runs `./dev npm install` first. Formatting for the frontend rides on the dev-facing `./dev npm run lint` (`--fix`); the gate itself only checks.
 - Runs on every push to a branch (tags are not linted separately — the Stage 3 test gate covers them).
 - Findings are never fixed by CI; the gate simply fails and developers fix locally (optionally via `./dev lint --fix`).
 - Developers could use pre-commit (config supplied by repo) or IDE linting features to automate linting

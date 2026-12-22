@@ -92,6 +92,10 @@ EOF
     lint)
         shift
         docker compose run --rm app /opt/venv/bin/ruff check "$@"
+        ruff_status=$?
+        docker compose run --rm frontend sh -c 'npm install --no-audit --no-fund && npx oxlint . && npx eslint .'
+        frontend_status=$?
+        test "$ruff_status" -eq 0 && test "$frontend_status" -eq 0
         ;;
     format)
         shift
