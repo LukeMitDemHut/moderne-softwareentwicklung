@@ -14,11 +14,14 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions: {}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install frontend dependencies (derived state)
+        run: ./dev npm install
 
       - name: Lint
         run: ./dev lint --output-format=github

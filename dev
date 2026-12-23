@@ -38,6 +38,14 @@ EOF
         shift
         ./dev check-env && docker compose restart "$@"
         ;;
+    logs)
+        shift
+        docker compose logs -f "$@"
+        ;;
+    npm)
+        shift
+        docker compose run --rm frontend npm "$@"
+        ;;
     rebuild)
         shift
         ./dev down "$@"
@@ -45,23 +53,49 @@ EOF
         ./dev up "$@"
         ;;
     test)
+        # One gate, many parts: every part runs; the exit code is the AND of all parts.
+        backend_status=0
+        ./dev test-backend || backend_status=$?
+        frontend_status=0
+        ./dev test-frontend || frontend_status=$?
+        typecheck_status=0
+        ./dev type-check || typecheck_status=$?
+        e2e_status=0
+        ./dev test-e2e || e2e_status=$?
+        test "$backend_status" -eq 0 && test "$frontend_status" -eq 0 && test "$typecheck_status" -eq 0 && test "$e2e_status" -eq 0
+        ;;
+    test-e2e)
+        ./dev up
+        i=0
+        until docker compose exec -T frontend /bin/sh -c 'wget -q -O /dev/null http://127.0.0.1:5173/' 2>/dev/null; do
+            i=$((i + 1))
+            test "$i" -lt 30 || { echo "frontend dev server not ready"; exit 1; }
+            sleep 1
+        done
+        docker compose run --rm e2e npx playwright test
+        ;;
+    test-backend)
         shift
-        # One command, one story (ADR 0004): pytest and the mypy type check share
-        # `./dev test`, and the command passes only when both pass — a type
-        # finding fails the gate exactly like a failing test.
-        docker compose run --rm app sh -c '
-            /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
-            pytest_status=$?
-            echo ""
-            echo "--- mypy ---"
-            /opt/venv/bin/mypy
-            mypy_status=$?
-            test "$pytest_status" -eq 0 && test "$mypy_status" -eq 0
-        ' _ "$@"
+        docker compose run --rm app /opt/venv/bin/pytest --cov --cov-report=term-missing --cov-report=xml "$@"
+        ;;
+    test-frontend)
+        shift
+        docker compose run --rm frontend npm run test:unit -- run "$@"
+        ;;
+    type-check)
+        mypy_status=0
+        docker compose run --rm app /opt/venv/bin/mypy || mypy_status=$?
+        vue_status=0
+        docker compose run --rm frontend npm run type-check || vue_status=$?
+        test "$mypy_status" -eq 0 && test "$vue_status" -eq 0
         ;;
     lint)
         shift
-        docker compose run --rm app /opt/venv/bin/ruff check "$@"
+        ruff_status=0
+        docker compose run --rm app /opt/venv/bin/ruff check "$@" || ruff_status=$?
+        frontend_status=0
+        docker compose run --rm frontend sh -c 'npm install --no-audit --no-fund && npx oxlint . && npx eslint .' || frontend_status=$?
+        test "$ruff_status" -eq 0 && test "$frontend_status" -eq 0
         ;;
     format)
         shift
