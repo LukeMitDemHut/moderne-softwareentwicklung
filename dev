@@ -54,14 +54,14 @@ EOF
         ;;
     test)
         # One gate, many parts: every part runs; the exit code is the AND of all parts.
-        ./dev test-backend
-        backend_status=$?
-        ./dev test-frontend
-        frontend_status=$?
-        ./dev type-check
-        typecheck_status=$?
-        ./dev test-e2e
-        e2e_status=$?
+        backend_status=0
+        ./dev test-backend || backend_status=$?
+        frontend_status=0
+        ./dev test-frontend || frontend_status=$?
+        typecheck_status=0
+        ./dev type-check || typecheck_status=$?
+        e2e_status=0
+        ./dev test-e2e || e2e_status=$?
         test "$backend_status" -eq 0 && test "$frontend_status" -eq 0 && test "$typecheck_status" -eq 0 && test "$e2e_status" -eq 0
         ;;
     test-e2e)
@@ -83,18 +83,18 @@ EOF
         docker compose run --rm frontend npm run test:unit -- run "$@"
         ;;
     type-check)
-        docker compose run --rm app /opt/venv/bin/mypy
-        mypy_status=$?
-        docker compose run --rm frontend npm run type-check
-        vue_status=$?
+        mypy_status=0
+        docker compose run --rm app /opt/venv/bin/mypy || mypy_status=$?
+        vue_status=0
+        docker compose run --rm frontend npm run type-check || vue_status=$?
         test "$mypy_status" -eq 0 && test "$vue_status" -eq 0
         ;;
     lint)
         shift
-        docker compose run --rm app /opt/venv/bin/ruff check "$@"
-        ruff_status=$?
-        docker compose run --rm frontend sh -c 'npm install --no-audit --no-fund && npx oxlint . && npx eslint .'
-        frontend_status=$?
+        ruff_status=0
+        docker compose run --rm app /opt/venv/bin/ruff check "$@" || ruff_status=$?
+        frontend_status=0
+        docker compose run --rm frontend sh -c 'npm install --no-audit --no-fund && npx oxlint . && npx eslint .' || frontend_status=$?
         test "$ruff_status" -eq 0 && test "$frontend_status" -eq 0
         ;;
     format)
