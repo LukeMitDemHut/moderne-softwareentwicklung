@@ -16,6 +16,8 @@ from sqr.journey_management.domain.journey.events.companion_removed import (
 from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 
 
 @dataclass(eq=False)  # entity: equality by identity, not by field values
@@ -45,7 +47,9 @@ class Journey:
             start_date=start_date,
             end_date=end_date,
             _companions=[
-                JourneyCompanion(user_id=user_id, role="OWNER", permission="write")
+                JourneyCompanion(
+                    user_id=user_id, role=Role.OWNER, permission=Permission.WRITE
+                )
             ],
         )
         journey.events.append(
@@ -63,7 +67,7 @@ class Journey:
     def owner(self) -> JourneyCompanion:
         """The member holding the OWNER role — invariant: exactly one exists."""
         return next(
-            companion for companion in self._companions if companion.role == "OWNER"
+            companion for companion in self._companions if companion.role == Role.OWNER
         )
 
     @property
@@ -75,8 +79,8 @@ class Journey:
         self,
         user_id: UUID,
         now: datetime,
-        role: str = "COMPANION",
-        permission: str = "read",
+        role: Role = Role.COMPANION,
+        permission: Permission = Permission.READ,
     ) -> None:
         """Adds a companion. Invariant: a user appears at most once per journey.
 
@@ -110,7 +114,7 @@ class Journey:
         )
         if companion is None:
             raise CompanionNotFound(f"No member with user_id '{user_id}'")
-        if companion.role == "OWNER":
+        if companion.role == Role.OWNER:
             raise OwnerCannotBeRemoved("A journey always keeps its owner")
         self._companions.remove(companion)
         self.events.append(
