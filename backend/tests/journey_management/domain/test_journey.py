@@ -13,6 +13,8 @@ from sqr.journey_management.domain.exceptions import (
 )
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 
 NOW = datetime(
     2026, 11, 18, 10, 0, tzinfo=UTC
@@ -247,7 +249,7 @@ def test_share_journey_adds_a_companion():
         user_id=USER_ID,
     )
 
-    journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
     assert {companion.user_id for companion in journey.companions} == {
         USER_ID,
@@ -263,10 +265,10 @@ def test_sharing_with_an_already_added_user_is_rejected():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
     with pytest.raises(UserAlreadyCompanion):
-        journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+        journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
 
 def test_removing_a_companion_removes_the_membership():
@@ -277,7 +279,7 @@ def test_removing_a_companion_removes_the_membership():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
     journey.remove_companion(user_id=COMPANION_USER_ID, now=NOW)
 
@@ -321,7 +323,7 @@ def test_share_journey_appends_a_companion_added_event():
         user_id=USER_ID,
     )
 
-    journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
     assert len(journey.events) == 2  # JourneyCreated + CompanionAdded; the owner is not re-announced
     added = journey.events[1]
@@ -340,7 +342,7 @@ def test_remove_companion_appends_a_companion_removed_event():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role="COMPANION", permission="read", now=NOW)
+    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
 
     journey.remove_companion(user_id=COMPANION_USER_ID, now=NOW)
 

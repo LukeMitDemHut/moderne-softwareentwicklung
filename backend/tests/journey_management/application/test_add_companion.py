@@ -10,6 +10,8 @@ from sqr.journey_management.application.commands.add_companion import (
 from sqr.journey_management.application.errors import NotPermitted
 from sqr.journey_management.domain.exceptions import UserAlreadyCompanion
 from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
@@ -36,8 +38,8 @@ def test_the_owner_adds_a_companion():
             actor_id=OWNER_ID,
             journey_id=journey.id,
             companion_user_id=COMPANION_ID,
-            role="COMPANION",
-            permission="read",
+            role=Role.COMPANION,
+            permission=Permission.READ,
         ),
         now=NOW,
     )
@@ -101,8 +103,8 @@ def test_the_added_companion_is_persisted_through_the_repository():
             actor_id=OWNER_ID,
             journey_id=journey.id,
             companion_user_id=COMPANION_ID,
-            role="COMPANION",
-            permission="read",
+            role=Role.COMPANION,
+            permission=Permission.READ,
         ),
         now=NOW,
     )

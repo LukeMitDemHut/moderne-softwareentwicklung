@@ -3,7 +3,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from sqr.journey_management.application.queries.get_journey import GetJourneyHandler
+from sqr.journey_management.application.queries.get_journey import (
+    GetJourney,
+    GetJourneyHandler,
+)
 from sqr.journey_management.domain.exceptions import JourneyNotFound
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
@@ -20,7 +23,7 @@ def test_handler_returns_the_stored_journey():
     repo.save(journey)
     handler = GetJourneyHandler(repo)
 
-    found = handler.execute(journey.id)
+    found = handler.execute(GetJourney(journey_id=journey.id, actor_id=USER_ID))
 
     assert found == journey
 
@@ -30,4 +33,4 @@ def test_handler_does_not_swallow_the_miss():
     handler = GetJourneyHandler(repo)
 
     with pytest.raises(JourneyNotFound):
-        handler.execute(uuid4())
+        handler.execute(GetJourney(journey_id=uuid4(), actor_id=uuid4()))

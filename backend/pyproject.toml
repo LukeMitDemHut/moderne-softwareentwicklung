@@ -2,6 +2,10 @@
 name = "sqr"
 version = "0.1.0"
 requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.1",
+    "uvicorn>=0.57.0",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -14,7 +18,13 @@ testpaths = ["tests"]
 ignore = ["EXE002"]
 
 [dependency-groups]
-dev = ["pytest>=9", "pytest-cov>=6", "ruff>=0.9", "mypy>=1.14"]
+dev = [
+    "pytest>=9",
+    "pytest-cov>=6",
+    "ruff>=0.9",
+    "mypy>=1.14",
+    "httpx2",
+]
 
 [tool.mypy]
 python_version = "3.13"

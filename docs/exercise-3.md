@@ -177,8 +177,8 @@ classDiagram
     class JourneyCompanion {
         <<Entity>>
         +UUID userId
-        +String role
-        +String permission
+        +Role role
+        +Permission permission
     }
 
     class User {
@@ -231,9 +231,23 @@ classDiagram
         REORDER
     }
 
+    class Role {
+        <<enumeration>>
+        OWNER
+        COMPANION
+    }
+
+    class Permission {
+        <<enumeration>>
+        READ
+        WRITE
+    }
+
     Journey "1" *-- "0..*" Destination : includes
     Destination "1" *-- "0..*" Activity : contains
     Journey "1" *-- "0..*" JourneyCompanion : manages
+    JourneyCompanion --> Role
+    JourneyCompanion --> Permission
 
     Suggestion "1" *-- "0..*" SuggestionOperation : contains
     SuggestionOperation --> OperationType
@@ -314,7 +328,7 @@ Methods:
 - `remove_activity(activity_id)` / `remove_destination(destination_id)`
 - `reorder_destinations(...)` / `reorder_activities(...)`
 - `archive()` / `restore()`
-- `share_journey(user_id, now, role, permission)` / `remove_companion(user_id, now)` – membership through the aggregate root; every state change takes `now` explicitly; produce `CompanionAdded` / `CompanionRemoved` events; invariants per below
+- `share_journey(user_id, now, role: Role, permission: Permission)` / `remove_companion(user_id, now)` – membership through the aggregate root; every state change takes `now` explicitly; produce `CompanionAdded` / `CompanionRemoved` events; vocabulary: `Role` (`OWNER` | `COMPANION`), `Permission` (`READ` | `WRITE`); invariants per below
 
 Invariants:
 
