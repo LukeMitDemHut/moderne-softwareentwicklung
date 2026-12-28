@@ -45,11 +45,16 @@ The developer script is the command interface CI depends on. CI must always be a
 
 | Command | Effect | Used by |
 |---------|--------|---------|
-| `./dev lint` | Run ruff over the codebase, non-interactive, non-zero exit on findings | Stage 1, Stage 2 |
-| `./dev test` | Run the **entire** test suite (backend + frontend + E2E) **and the mypy type check** inside the compose environment. The command passes only when pytest **and** mypy both pass (ADR 0004) | Stage 2, Stage 3 |
-| `./dev test-backend` / `./dev test-frontend` | Test one part only | Developers (optional CI use) |
+| `./dev lint` | Run the lint gate — ruff for the backend, oxlint + eslint for the frontend; arguments pass through to ruff | Stage 1, Stage 2 |
+| `./dev test` | Run every test part — backend tests, frontend tests, the type check, and E2E against the running compose environment. Passes only when **all parts** pass | Stage 2, Stage 3 |
+| `./dev test-backend` | pytest over the backend, with coverage; arguments pass through to pytest | Developers |
+| `./dev test-frontend` | vitest over the frontend; arguments pass through as filters | Developers |
+| `./dev type-check` | mypy (backend) + vue-tsc (frontend) — the combined type gate | Developers (part of `./dev test`) |
+| `./dev test-e2e` | Playwright against the running compose environment (starts the services first) | Developers (part of `./dev test`) |
 | `./dev build` | Build the runtime image(s) | Stage 3, developers |
 | `./dev up / down` | Start/stop the full multi-service environment | Superset used by the above |
+| `./dev logs` | Follow the environments logs (`logs -f`, optional service filter) | Developers |
+| `./dev npm` | Run npm inside the frontend container (passthrough, e.g. `./dev npm install`) | Developers |
 | `./dev release` | Tag the current commit and push the tag | Developers (triggers Stage 3) |
 
 Constraints: `./dev` must itself set up its prerequisites (compose build before running tests inside containers), must be deterministic in CI (no interactive prompts), and must report failures via exit codes. If `./dev` changes its interface, CI must be updated in the same change.
@@ -63,7 +68,8 @@ Constraints: `./dev` must itself set up its prerequisites (compose build before 
 
 ## 6. Lint Strategy (Stages 1 & 2)
 
-- **Tool:** ruff (lint + formatting rules), configured in `backend/pyproject.toml`
+- **Tool (backend):** ruff (lint + formatting rules), configured in `backend/pyproject.toml`
+- **Tool (frontend):** oxlint + eslint, rule presets scaffolded with the Vue project (`frontend/eslint.config.ts`); enforced by the same `./dev lint` gate, which needs the derived frontend dependencies — the lint workflow runs `./dev npm install` first. Formatting for the frontend rides on the dev-facing `./dev npm run lint` (`--fix`); the gate itself only checks.
 - Runs on every push to a branch (tags are not linted separately — the Stage 3 test gate covers them).
 - Findings are never fixed by CI; the gate simply fails and developers fix locally (optionally via `./dev lint --fix`).
 - Developers could use pre-commit (config supplied by repo) or IDE linting features to automate linting

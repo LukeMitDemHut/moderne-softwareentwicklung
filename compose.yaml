@@ -5,7 +5,29 @@ services:
       context: ./backend
       dockerfile: Dockerfile
       target: dev
+    command: /opt/venv/bin/uvicorn sqr.composition_root.app:create_app --factory --app-dir /app/src --host 0.0.0.0 --port 8000
+    ports:
+      - "80:8000"
     volumes:
       - "./backend:/app"
-    # TODO: once we have a server, run it here
-    # TODO: frontend
+  frontend:
+    container_name: sqr-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: dev
+    command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+    ports:
+      - "5173:5173"
+    volumes:
+      - "./frontend:/app"
+  e2e:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    container_name: sqr-e2e
+    working_dir: /app
+    ipc: host
+    volumes:
+      - "./frontend:/app"
+    depends_on:
+      - app
+      - frontend

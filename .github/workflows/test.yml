@@ -16,7 +16,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 20
     # the coverage artifact needs write access to the Actions artifact store
     permissions:
       contents: read
@@ -24,6 +24,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Install frontend dependencies
+        run: ./dev npm install
 
       - name: Test
         run: ./dev test
