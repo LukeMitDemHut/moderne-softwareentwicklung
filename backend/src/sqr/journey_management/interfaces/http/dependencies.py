@@ -5,7 +5,9 @@ from uuid import UUID
 
 from fastapi import Depends, Request
 
-from sqr.journey_management.application.commands.create_journey import CreateJourneyHandler
+from sqr.journey_management.application.commands.create_journey import (
+    CreateJourneyHandler,
+)
 from sqr.journey_management.application.queries.get_journey import GetJourneyHandler
 from sqr.journey_management.domain.repositories import JourneyRepository
 

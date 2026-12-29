@@ -10,7 +10,6 @@ from sqr.journey_management.application.commands.create_journey import (
     CreateJourney,
     CreateJourneyHandler,
 )
-
 from sqr.journey_management.application.queries.get_journey import (
     GetJourney,
     GetJourneyHandler,
