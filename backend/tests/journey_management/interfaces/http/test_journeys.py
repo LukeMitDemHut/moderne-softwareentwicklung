@@ -103,3 +103,36 @@ def test_create_journey_stores_the_journey_and_returns_its_read_model():
         f"/api/journey_management/get_journey/{created['id']}", headers=headers
     )
     assert stored.json() == created
+
+
+def test_create_journey_answers_an_invalid_timeframe_with_unprocessable():
+    client = TestClient(create_app())
+
+    response = client.post(
+        "/api/journey_management/create_journey",
+        json={
+            "title": "Lissabon",
+            "start_date": "2020-01-01",
+            "end_date": "2020-01-05",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Start date must be in the future"}
+
+
+def test_create_journey_answers_an_empty_title_with_unprocessable():
+    client = TestClient(create_app())
+    start_date = date.today() + timedelta(days=30)
+
+    response = client.post(
+        "/api/journey_management/create_journey",
+        json={
+            "title": "   ",
+            "start_date": start_date.isoformat(),
+            "end_date": (start_date + timedelta(days=5)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Title must not be empty"}
