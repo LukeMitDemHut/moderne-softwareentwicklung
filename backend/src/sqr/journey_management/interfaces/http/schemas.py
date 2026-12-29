@@ -1,4 +1,4 @@
-"""Read models: what the HTTP interface publishes."""
+"""Schemas: what the HTTP interface accepts and publishes."""
 
 from datetime import date
 from uuid import UUID
@@ -8,6 +8,13 @@ from pydantic import BaseModel
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.journey.journey_companion import JourneyCompanion
 
+
+class CreateJourneyRequest(BaseModel):
+    """The data a client sends to create a journey."""
+
+    title: str
+    start_date: date
+    end_date: date
 
 class CompanionReadModel(BaseModel):
     """The HTTP view of one journey member."""
