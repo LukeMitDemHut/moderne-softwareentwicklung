@@ -16,7 +16,6 @@ from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
-from fake_publisher import FakePublisher
 
 NOW = datetime(2026, 12, 1, 10, 0)
 OWNER_ID = UUID("11111111-1111-1111-1111-111111111111")
@@ -31,9 +30,8 @@ def _arrange():
     return repo, journey
 
 
-def test_the_owner_adds_a_companion():
+def test_the_owner_adds_a_companion(publisher):
     repo, journey = _arrange()
-    publisher = FakePublisher()
     handler = AddCompanionHandler(repo, publisher)
 
     updated = handler.execute(
@@ -69,9 +67,8 @@ def test_the_owner_adds_a_companion():
     assert updated.events == []
 
 
-def test_only_the_owner_can_add_companions():
+def test_only_the_owner_can_add_companions(publisher):
     repo, journey = _arrange()
-    publisher = FakePublisher()
     handler = AddCompanionHandler(repo, publisher)
 
     with pytest.raises(NotPermitted):
@@ -90,9 +87,8 @@ def test_only_the_owner_can_add_companions():
     assert publisher.published == []
 
 
-def test_adding_an_already_added_member_is_propagated_from_the_domain():
+def test_adding_an_already_added_member_is_propagated_from_the_domain(publisher):
     repo, journey = _arrange()
-    publisher = FakePublisher()
     handler = AddCompanionHandler(repo, publisher)
     handler.execute(
         AddCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID),
@@ -110,11 +106,11 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain():
     assert len(publisher.published) == 1
 
 
-def test_the_added_companion_is_persisted_through_the_repository():
+def test_the_added_companion_is_persisted_through_the_repository(publisher):
     repo = InMemoryJourneyRepository()
     journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
     repo.save(journey)
-    handler = AddCompanionHandler(repo, FakePublisher())
+    handler = AddCompanionHandler(repo, publisher)
 
     handler.execute(
         AddCompanion(
