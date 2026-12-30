@@ -334,6 +334,30 @@ def test_share_journey_appends_a_companion_added_event():
     assert added.occurred_at == NOW
 
 
+def test_pull_events_returns_collected_events_and_clears_them():
+    journey = Journey.create(
+        title="Lissabon",
+        start_date=date(2026, 12, 1),
+        end_date=date(2026, 12, 8),
+        now=NOW,
+        user_id=USER_ID,
+    )
+    expected = [
+        JourneyCreated(
+            journey_id=journey.id,
+            title="Lissabon",
+            start_date=date(2026, 12, 1),
+            end_date=date(2026, 12, 8),
+            occurred_at=NOW,
+        )
+    ]
+
+    events = journey.pull_events()
+
+    assert events == expected
+    assert journey.events == []
+
+
 def test_remove_companion_appends_a_companion_removed_event():
     journey = Journey.create(
         title="Lissabon",
