@@ -1,3 +1,4 @@
+import logging
 from datetime import UTC, date, datetime
 from uuid import UUID
 
@@ -35,6 +36,28 @@ def test_publish_delivers_the_event_to_a_subscribed_listener():
     bus.publish(event)
 
     assert listener.received == [event]
+
+
+class FailingListener:
+    def handle(self, event: DomainEvent) -> None:
+        raise RuntimeError("subscriber failed")
+
+
+def test_publish_logs_a_listener_exception_instead_of_raising(caplog):
+    bus = InMemoryEventBus()
+    bus.subscribe(JourneyCreated, FailingListener())
+    event = JourneyCreated(
+        journey_id=JOURNEY_ID,
+        title="Lissabon",
+        start_date=date(2026, 12, 1),
+        end_date=date(2026, 12, 8),
+        occurred_at=NOW,
+    )
+
+    with caplog.at_level(logging.ERROR):
+        bus.publish(event)
+
+    assert "subscriber failed" in caplog.text
 
 
 def test_publish_delivers_only_to_listeners_subscribed_to_that_event_type():
