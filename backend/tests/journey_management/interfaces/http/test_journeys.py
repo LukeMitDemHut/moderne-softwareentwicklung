@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from uuid import UUID, uuid4
 
 from fastapi.testclient import TestClient
@@ -74,3 +74,65 @@ def test_a_non_member_is_not_permitted_to_read_a_journey():
     )
 
     assert response.status_code == 403
+
+
+def test_create_journey_stores_the_journey_and_returns_its_read_model():
+    client = TestClient(create_app())
+    headers = {"x-actor-id": str(USER_ID)}
+    start_date = date.today() + timedelta(days=30)
+    end_date = start_date + timedelta(days=5)
+
+    response = client.post(
+        "/api/journey_management/create_journey",
+        json={
+            "title": "Lissabon",
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+        },
+        headers=headers,
+    )
+
+    assert response.status_code == 201
+    created = response.json()
+    assert created["title"] == "Lissabon"
+    assert created["start_date"] == start_date.isoformat()
+    assert created["end_date"] == end_date.isoformat()
+    assert created["owner_user_id"] == str(USER_ID)
+
+    stored = client.get(
+        f"/api/journey_management/get_journey/{created['id']}", headers=headers
+    )
+    assert stored.json() == created
+
+
+def test_create_journey_answers_an_invalid_timeframe_with_unprocessable():
+    client = TestClient(create_app())
+
+    response = client.post(
+        "/api/journey_management/create_journey",
+        json={
+            "title": "Lissabon",
+            "start_date": "2020-01-01",
+            "end_date": "2020-01-05",
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Start date must be in the future"}
+
+
+def test_create_journey_answers_an_empty_title_with_unprocessable():
+    client = TestClient(create_app())
+    start_date = date.today() + timedelta(days=30)
+
+    response = client.post(
+        "/api/journey_management/create_journey",
+        json={
+            "title": "   ",
+            "start_date": start_date.isoformat(),
+            "end_date": (start_date + timedelta(days=5)).isoformat(),
+        },
+    )
+
+    assert response.status_code == 422
+    assert response.json() == {"detail": "Title must not be empty"}

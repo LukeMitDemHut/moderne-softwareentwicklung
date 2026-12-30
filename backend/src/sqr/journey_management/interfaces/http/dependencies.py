@@ -5,6 +5,9 @@ from uuid import UUID
 
 from fastapi import Depends, Request
 
+from sqr.journey_management.application.commands.create_journey import (
+    CreateJourneyHandler,
+)
 from sqr.journey_management.application.queries.get_journey import GetJourneyHandler
 from sqr.journey_management.domain.repositories import JourneyRepository
 
@@ -24,3 +27,10 @@ def get_journey_handler(
 ) -> GetJourneyHandler:
     """Builds the GetJourney handler for this request."""
     return GetJourneyHandler(journeys)
+
+
+def get_create_journey_handler(
+        journeys: Annotated[JourneyRepository, Depends(get_journey_repository)],
+) -> CreateJourneyHandler:
+    """Builds the CreateJourney handler for this request."""
+    return CreateJourneyHandler(journeys)
