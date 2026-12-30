@@ -19,6 +19,11 @@ export default defineConfig({
       '/api': 'http://app:8000',
     },
     allowedHosts: ['frontend'],
+    // Docker on Windows does not forward file change events into the container.
+    watch: {
+      usePolling: true,
+      interval: 500,
+    },
   },
   resolve: {
     alias: {
