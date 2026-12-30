@@ -3,23 +3,16 @@ from uuid import UUID
 
 import pytest
 
+from fake_publisher import FakePublisher
+
 from sqr.journey_management.application.aspects.publishes_events import (
     publishes_events,
 )
-from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
 from sqr.journey_management.domain.journey.journey import Journey
 
 NOW = datetime(2026, 11, 18, 10, 0, tzinfo=UTC)
 USER_ID = UUID("11111111-1111-1111-1111-111111111111")
-
-
-class FakePublisher:
-    def __init__(self) -> None:
-        self.published: list[DomainEvent] = []
-
-    def publish(self, event: DomainEvent) -> None:
-        self.published.append(event)
 
 
 class FakeHandler:

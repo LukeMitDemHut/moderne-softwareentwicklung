@@ -9,12 +9,14 @@ from sqr.journey_management.application.commands.add_companion import (
 )
 from sqr.journey_management.application.errors import NotPermitted
 from sqr.journey_management.domain.exceptions import UserAlreadyCompanion
+from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.journey.permission import Permission
 from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
+from fake_publisher import FakePublisher
 
 NOW = datetime(2026, 12, 1, 10, 0)
 OWNER_ID = UUID("11111111-1111-1111-1111-111111111111")
@@ -31,7 +33,8 @@ def _arrange():
 
 def test_the_owner_adds_a_companion():
     repo, journey = _arrange()
-    handler = AddCompanionHandler(repo)
+    publisher = FakePublisher()
+    handler = AddCompanionHandler(repo, publisher)
 
     updated = handler.execute(
         AddCompanion(
@@ -54,11 +57,22 @@ def test_the_owner_adds_a_companion():
         OWNER_ID,
         COMPANION_ID,
     }
+    assert publisher.published == [
+        CompanionAdded(
+            journey_id=journey.id,
+            companion_user_id=COMPANION_ID,
+            role=Role.COMPANION,
+            permission=Permission.READ,
+            occurred_at=NOW,
+        )
+    ]
+    assert updated.events == []
 
 
 def test_only_the_owner_can_add_companions():
     repo, journey = _arrange()
-    handler = AddCompanionHandler(repo)
+    publisher = FakePublisher()
+    handler = AddCompanionHandler(repo, publisher)
 
     with pytest.raises(NotPermitted):
         handler.execute(
@@ -73,11 +87,13 @@ def test_only_the_owner_can_add_companions():
         )
 
     assert {companion.user_id for companion in journey.companions} == {OWNER_ID}
+    assert publisher.published == []
 
 
 def test_adding_an_already_added_member_is_propagated_from_the_domain():
     repo, journey = _arrange()
-    handler = AddCompanionHandler(repo)
+    publisher = FakePublisher()
+    handler = AddCompanionHandler(repo, publisher)
     handler.execute(
         AddCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID),
         now=NOW,
@@ -91,12 +107,14 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain():
             now=NOW,
         )
 
+    assert len(publisher.published) == 1
+
 
 def test_the_added_companion_is_persisted_through_the_repository():
     repo = InMemoryJourneyRepository()
     journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
     repo.save(journey)
-    handler = AddCompanionHandler(repo)
+    handler = AddCompanionHandler(repo, FakePublisher())
 
     handler.execute(
         AddCompanion(
