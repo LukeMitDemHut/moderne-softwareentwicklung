@@ -125,6 +125,13 @@ class Journey:
             )
         )
 
+    def pull_events(self) -> list[DomainEvent]:
+        """Returns all events that have been recorded since the last pull,
+        and clears the internal list of recorded events."""
+        events = self.events.copy()
+        self.events.clear()
+        return events
+
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Journey) and self.id == other.id
 
