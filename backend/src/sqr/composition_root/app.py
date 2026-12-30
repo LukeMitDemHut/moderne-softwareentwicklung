@@ -3,6 +3,9 @@
 from fastapi import FastAPI
 
 from sqr.composition_root.identification import current_actor_from_header
+from sqr.journey_management.infrastructure.events.in_memory.event_bus import (
+    InMemoryEventBus,
+)
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
@@ -15,6 +18,7 @@ def create_app() -> FastAPI:
     app = FastAPI()
     app.state.current_actor = current_actor_from_header
     app.state.journey_repository = InMemoryJourneyRepository()
+    app.state.event_bus = InMemoryEventBus()
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

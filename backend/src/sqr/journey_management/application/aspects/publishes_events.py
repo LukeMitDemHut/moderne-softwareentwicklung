@@ -4,6 +4,7 @@ from collections.abc import Callable
 from functools import wraps
 from typing import ParamSpec, Protocol, TypeVar, cast
 
+from sqr.journey_management.application.ports import EventPublisher
 from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 
 P = ParamSpec("P")
@@ -14,12 +15,8 @@ class _EventSource(Protocol):
     def pull_events(self) -> list[DomainEvent]: ...
 
 
-class _EventPublisher(Protocol):
-    def publish(self, event: DomainEvent) -> None: ...
-
-
 class _PublishingHandler(Protocol):
-    publisher: _EventPublisher
+    publisher: EventPublisher
 
 
 def publishes_events(func: Callable[P, R]) -> Callable[P, R]:
