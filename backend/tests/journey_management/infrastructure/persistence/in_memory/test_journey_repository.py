@@ -31,6 +31,22 @@ def test_saving_a_journey_makes_it_findable_by_id():
     assert repo.find_by_id(journey.id) == journey
 
 
+def test_saving_a_journey_does_not_store_its_events():
+    repo = InMemoryJourneyRepository()
+    journey = Journey.create(
+        title="Lissabon",
+        start_date=date(2026, 12, 1),
+        end_date=date(2026, 12, 8),
+        now=NOW,
+        user_id=USER_ID,
+    )
+    repo.save(journey)
+
+    found = repo.find_by_id(journey.id)
+
+    assert found.events == []
+
+
 def test_journey_not_found_by_id():
     repo = InMemoryJourneyRepository()
     with pytest.raises(JourneyNotFound):
