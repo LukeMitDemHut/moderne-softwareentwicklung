@@ -60,6 +60,24 @@ def test_publish_logs_a_listener_exception_instead_of_raising(caplog):
     assert "subscriber failed" in caplog.text
 
 
+def test_publish_continues_with_remaining_listeners_after_a_failure():
+    bus = InMemoryEventBus()
+    listener = RecordingListener()
+    event = JourneyCreated(
+        journey_id=JOURNEY_ID,
+        title="Lissabon",
+        start_date=date(2026, 12, 1),
+        end_date=date(2026, 12, 8),
+        occurred_at=NOW,
+    )
+    bus.subscribe(JourneyCreated, FailingListener())
+    bus.subscribe(JourneyCreated, listener)
+
+    bus.publish(event)
+
+    assert listener.received == [event]
+
+
 def test_publish_delivers_only_to_listeners_subscribed_to_that_event_type():
     bus = InMemoryEventBus()
     journey_created_listener = RecordingListener()
