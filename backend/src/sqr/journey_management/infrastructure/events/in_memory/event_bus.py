@@ -21,9 +21,7 @@ class InMemoryEventBus:
     def __init__(self) -> None:
         self._listeners: dict[type[DomainEvent], list[EventListener]] = {}
 
-    def subscribe(
-        self, event_type: type[DomainEvent], listener: EventListener
-    ) -> None:
+    def subscribe(self, event_type: type[DomainEvent], listener: EventListener) -> None:
         """Registers a listener for one event type."""
         self._listeners.setdefault(event_type, []).append(listener)
 

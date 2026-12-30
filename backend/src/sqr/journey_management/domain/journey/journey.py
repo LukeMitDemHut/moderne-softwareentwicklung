@@ -109,7 +109,11 @@ class Journey:
 
         Records CompanionRemoved — only when the removal actually happened."""
         companion = next(
-            (companion for companion in self._companions if companion.user_id == user_id),
+            (
+                companion
+                for companion in self._companions
+                if companion.user_id == user_id
+            ),
             None,
         )
         if companion is None:

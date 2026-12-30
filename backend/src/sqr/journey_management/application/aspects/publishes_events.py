@@ -19,7 +19,7 @@ class _PublishingHandler(Protocol):
     publisher: EventPublisher
 
 
-def publishes_events(func: Callable[P, R]) -> Callable[P, R]:
+def publishes_events[**P, R](func: Callable[P, R]) -> Callable[P, R]:
     """Publishes the events pulled from the result after a successful call."""
 
     @wraps(func)

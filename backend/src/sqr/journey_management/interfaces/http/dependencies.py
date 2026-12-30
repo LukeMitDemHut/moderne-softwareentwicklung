@@ -36,8 +36,8 @@ def get_journey_handler(
 
 
 def get_create_journey_handler(
-        journeys: Annotated[JourneyRepository, Depends(get_journey_repository)],
-        publisher: Annotated[EventPublisher, Depends(get_event_publisher)],
+    journeys: Annotated[JourneyRepository, Depends(get_journey_repository)],
+    publisher: Annotated[EventPublisher, Depends(get_event_publisher)],
 ) -> CreateJourneyHandler:
     """Builds the CreateJourney handler for this request."""
     return CreateJourneyHandler(journeys, publisher)

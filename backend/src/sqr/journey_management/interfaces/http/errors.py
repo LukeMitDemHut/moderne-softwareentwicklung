@@ -22,7 +22,7 @@ def forbidden(request: Request, exc: NotPermitted) -> Response:
 
 
 def unprocessable(
-        request: Request, exc: InvalidJourneyTimeframe | InvalidJourneyTitle
+    request: Request, exc: InvalidJourneyTimeframe | InvalidJourneyTitle
 ) -> Response:
     """Answers invalid journey data with HTTP 422."""
     return JSONResponse(status_code=422, content={"detail": str(exc)})

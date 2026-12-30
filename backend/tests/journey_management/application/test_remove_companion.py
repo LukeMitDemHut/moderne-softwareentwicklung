@@ -30,9 +30,13 @@ COMPANION_ID = UUID("22222222-2222-2222-2222-222222222222")
 def _arrange(with_extra_companion: bool = False):
     """Returns (repo, journey) with a stored journey owned by OWNER_ID."""
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
     if with_extra_companion:
-        journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
+        journey.share_journey(
+            COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ
+        )
     repo.save(journey)
     return repo, journey
 
@@ -126,8 +130,12 @@ def test_the_owner_cannot_leave_their_own_journey(publisher):
 
 def test_the_removed_companion_is_persisted_through_the_repository(publisher):
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
-    journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
+    journey.share_journey(
+        COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ
+    )
     repo.save(journey)
     handler = RemoveCompanionHandler(repo, publisher)
 

@@ -16,6 +16,7 @@ class CreateJourneyRequest(BaseModel):
     start_date: date
     end_date: date
 
+
 class CompanionReadModel(BaseModel):
     """The HTTP view of one journey member."""
 

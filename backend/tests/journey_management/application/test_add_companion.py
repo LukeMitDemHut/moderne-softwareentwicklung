@@ -25,7 +25,9 @@ COMPANION_ID = UUID("22222222-2222-2222-2222-222222222222")
 def _arrange():
     """Returns (repo, journey) with a stored journey owned by OWNER_ID."""
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
     repo.save(journey)
     return repo, journey
 
@@ -91,7 +93,9 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain(publisher)
     repo, journey = _arrange()
     handler = AddCompanionHandler(repo, publisher)
     handler.execute(
-        AddCompanion(actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID),
+        AddCompanion(
+            actor_id=OWNER_ID, journey_id=journey.id, companion_user_id=COMPANION_ID
+        ),
         now=NOW,
     )
 
@@ -108,7 +112,9 @@ def test_adding_an_already_added_member_is_propagated_from_the_domain(publisher)
 
 def test_the_added_companion_is_persisted_through_the_repository(publisher):
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
     repo.save(journey)
     handler = AddCompanionHandler(repo, publisher)
 
