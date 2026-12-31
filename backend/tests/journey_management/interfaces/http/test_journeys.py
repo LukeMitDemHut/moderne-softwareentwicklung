@@ -11,7 +11,9 @@ from sqr.journey_management.infrastructure.persistence.in_memory.journey_reposit
 
 NOW = datetime(2026, 12, 1, 10, 0)
 USER_ID = UUID("11111111-1111-1111-1111-111111111111")  # stub: the acting user
-NON_MEMBER_ID = UUID("22222222-2222-2222-2222-222222222222")  # stub: outside every journey
+NON_MEMBER_ID = UUID(
+    "22222222-2222-2222-2222-222222222222"
+)  # stub: outside every journey
 
 
 def _arrange():

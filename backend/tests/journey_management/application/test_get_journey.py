@@ -19,7 +19,9 @@ USER_ID = UUID("11111111-1111-1111-1111-111111111111")
 
 def test_handler_returns_the_stored_journey():
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, USER_ID)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, USER_ID
+    )
     repo.save(journey)
     handler = GetJourneyHandler(repo)
 

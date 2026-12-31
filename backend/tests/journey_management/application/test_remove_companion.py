@@ -12,6 +12,9 @@ from sqr.journey_management.domain.exceptions import (
     JourneyNotFound,
     OwnerCannotBeRemoved,
 )
+from sqr.journey_management.domain.journey.events.companion_removed import (
+    CompanionRemoved,
+)
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.journey.permission import Permission
 from sqr.journey_management.domain.journey.role import Role
@@ -27,16 +30,20 @@ COMPANION_ID = UUID("22222222-2222-2222-2222-222222222222")
 def _arrange(with_extra_companion: bool = False):
     """Returns (repo, journey) with a stored journey owned by OWNER_ID."""
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
     if with_extra_companion:
-        journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
+        journey.share_journey(
+            COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ
+        )
     repo.save(journey)
     return repo, journey
 
 
-def test_the_owner_removes_another_companion():
+def test_the_owner_removes_another_companion(publisher):
     repo, journey = _arrange(with_extra_companion=True)
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     updated = handler.execute(
         RemoveCompanion(
@@ -48,11 +55,19 @@ def test_the_owner_removes_another_companion():
     assert {companion.user_id for companion in updated.companions} == {OWNER_ID}
     stored = repo.find_by_id(journey.id)
     assert {companion.user_id for companion in stored.companions} == {OWNER_ID}
+    assert publisher.published == [
+        CompanionRemoved(
+            journey_id=journey.id,
+            companion_user_id=COMPANION_ID,
+            occurred_at=NOW,
+        )
+    ]
+    assert updated.events == []
 
 
-def test_a_companion_can_remove_themselves():
+def test_a_companion_can_remove_themselves(publisher):
     repo, journey = _arrange(with_extra_companion=True)
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     updated = handler.execute(
         RemoveCompanion(
@@ -64,9 +79,9 @@ def test_a_companion_can_remove_themselves():
     assert {companion.user_id for companion in updated.companions} == {OWNER_ID}
 
 
-def test_nobody_else_may_remove_a_companion():
+def test_nobody_else_may_remove_a_companion(publisher):
     repo, journey = _arrange(with_extra_companion=True)
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     with pytest.raises(NotPermitted):
         handler.execute(
@@ -82,11 +97,12 @@ def test_nobody_else_may_remove_a_companion():
         OWNER_ID,
         COMPANION_ID,
     }
+    assert publisher.published == []
 
 
-def test_an_unknown_journey_is_propagated_from_the_port():
+def test_an_unknown_journey_is_propagated_from_the_port(publisher):
     repo, _ = _arrange()
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     with pytest.raises(JourneyNotFound):
         handler.execute(
@@ -97,9 +113,9 @@ def test_an_unknown_journey_is_propagated_from_the_port():
         )
 
 
-def test_the_owner_cannot_leave_their_own_journey():
+def test_the_owner_cannot_leave_their_own_journey(publisher):
     repo, journey = _arrange()
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     # authority passes: the owner is allowed to remove a member —
     # the aggregate refuses anyway, because a journey keeps its owner.
@@ -112,12 +128,16 @@ def test_the_owner_cannot_leave_their_own_journey():
         )
 
 
-def test_the_removed_companion_is_persisted_through_the_repository():
+def test_the_removed_companion_is_persisted_through_the_repository(publisher):
     repo = InMemoryJourneyRepository()
-    journey = Journey.create("Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID)
-    journey.share_journey(COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ)
+    journey = Journey.create(
+        "Lissabon", date(2030, 1, 1), date(2030, 1, 5), NOW, OWNER_ID
+    )
+    journey.share_journey(
+        COMPANION_ID, now=NOW, role=Role.COMPANION, permission=Permission.READ
+    )
     repo.save(journey)
-    handler = RemoveCompanionHandler(repo)
+    handler = RemoveCompanionHandler(repo, publisher)
 
     handler.execute(
         RemoveCompanion(

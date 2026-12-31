@@ -113,7 +113,11 @@ def test_create_journey_uses_the_given_now_value():
     # with today = 5 Dec the same start lies in the past: rejected
     with pytest.raises(InvalidJourneyTimeframe):
         Journey.create(
-            title="Lissabon", start_date=start, end_date=end, now=late_now, user_id=USER_ID
+            title="Lissabon",
+            start_date=start,
+            end_date=end,
+            now=late_now,
+            user_id=USER_ID,
         )
 
 
@@ -163,7 +167,11 @@ def test_create_journey_strips_whitespace_around_title():
     end = date(2026, 12, 8)
 
     journey = Journey.create(
-        title="  Lissabon und Porto  ", start_date=start, end_date=end, now=NOW, user_id=USER_ID
+        title="  Lissabon und Porto  ",
+        start_date=start,
+        end_date=end,
+        now=NOW,
+        user_id=USER_ID,
     )
 
     assert journey.title == "Lissabon und Porto"
@@ -249,7 +257,12 @@ def test_share_journey_adds_a_companion():
         user_id=USER_ID,
     )
 
-    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+    journey.share_journey(
+        user_id=COMPANION_USER_ID,
+        role=Role.COMPANION,
+        permission=Permission.READ,
+        now=NOW,
+    )
 
     assert {companion.user_id for companion in journey.companions} == {
         USER_ID,
@@ -265,10 +278,20 @@ def test_sharing_with_an_already_added_user_is_rejected():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+    journey.share_journey(
+        user_id=COMPANION_USER_ID,
+        role=Role.COMPANION,
+        permission=Permission.READ,
+        now=NOW,
+    )
 
     with pytest.raises(UserAlreadyCompanion):
-        journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+        journey.share_journey(
+            user_id=COMPANION_USER_ID,
+            role=Role.COMPANION,
+            permission=Permission.READ,
+            now=NOW,
+        )
 
 
 def test_removing_a_companion_removes_the_membership():
@@ -279,7 +302,12 @@ def test_removing_a_companion_removes_the_membership():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+    journey.share_journey(
+        user_id=COMPANION_USER_ID,
+        role=Role.COMPANION,
+        permission=Permission.READ,
+        now=NOW,
+    )
 
     journey.remove_companion(user_id=COMPANION_USER_ID, now=NOW)
 
@@ -323,15 +351,46 @@ def test_share_journey_appends_a_companion_added_event():
         user_id=USER_ID,
     )
 
-    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+    journey.share_journey(
+        user_id=COMPANION_USER_ID,
+        role=Role.COMPANION,
+        permission=Permission.READ,
+        now=NOW,
+    )
 
-    assert len(journey.events) == 2  # JourneyCreated + CompanionAdded; the owner is not re-announced
+    assert (
+        len(journey.events) == 2
+    )  # JourneyCreated + CompanionAdded; the owner is not re-announced
     added = journey.events[1]
     assert added.journey_id == journey.id
     assert added.companion_user_id == COMPANION_USER_ID
     assert added.role == "COMPANION"
     assert added.permission == "read"
     assert added.occurred_at == NOW
+
+
+def test_pull_events_returns_collected_events_and_clears_them():
+    journey = Journey.create(
+        title="Lissabon",
+        start_date=date(2026, 12, 1),
+        end_date=date(2026, 12, 8),
+        now=NOW,
+        user_id=USER_ID,
+    )
+    expected = [
+        JourneyCreated(
+            journey_id=journey.id,
+            title="Lissabon",
+            start_date=date(2026, 12, 1),
+            end_date=date(2026, 12, 8),
+            occurred_at=NOW,
+        )
+    ]
+
+    events = journey.pull_events()
+
+    assert events == expected
+    assert journey.events == []
 
 
 def test_remove_companion_appends_a_companion_removed_event():
@@ -342,7 +401,12 @@ def test_remove_companion_appends_a_companion_removed_event():
         now=NOW,
         user_id=USER_ID,
     )
-    journey.share_journey(user_id=COMPANION_USER_ID, role=Role.COMPANION, permission=Permission.READ, now=NOW)
+    journey.share_journey(
+        user_id=COMPANION_USER_ID,
+        role=Role.COMPANION,
+        permission=Permission.READ,
+        now=NOW,
+    )
 
     journey.remove_companion(user_id=COMPANION_USER_ID, now=NOW)
 
