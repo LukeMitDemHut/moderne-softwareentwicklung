@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from uuid import UUID
 
@@ -109,3 +110,55 @@ def test_local_name_is_validated_before_timeframe_form():
             start_date=date(2030, 1, 5),
             end_date=date(2030, 1, 1),
         )
+
+
+def test_destinations_with_same_id_are_equal_even_if_name_differs():
+    destination = Destination.create(
+        name="Lissabon",
+        location=_location(),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+    renamed = replace(destination, name="Porto")
+
+    assert renamed == destination
+
+
+def test_destinations_with_identical_data_but_different_ids_are_not_equal():
+    first = Destination.create(
+        name="Lissabon",
+        location=_location(),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+    second = Destination.create(
+        name="Lissabon",
+        location=_location(),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+
+    assert first != second
+
+
+def test_destinations_with_same_id_count_once_in_a_set():
+    destination = Destination.create(
+        name="Lissabon",
+        location=_location(),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+    renamed = replace(destination, name="Porto")
+
+    assert len({destination, renamed}) == 1
+
+
+def test_destination_is_not_equal_to_other_types():
+    destination = Destination.create(
+        name="Lissabon",
+        location=_location(),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+
+    assert destination != destination.id
