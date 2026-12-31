@@ -8,11 +8,37 @@ Group 10 · SQR (AI Travel Companion)
 
 The Journey Management context currently implements Create Journey, Add Companion and Remove Companion as vertical slices through domain, application, infrastructure and HTTP. The domain events are [`JourneyCreated`](../backend/src/sqr/journey_management/domain/journey/events/journey_created.py), [`CompanionAdded`](../backend/src/sqr/journey_management/domain/journey/events/companion_added.py) and [`CompanionRemoved`](../backend/src/sqr/journey_management/domain/journey/events/companion_removed.py); the aggregate records them in [`journey.py`](../backend/src/sqr/journey_management/domain/journey/journey.py).
 
-Event handling is implemented: `Journey.pull_events()` returns and clears the recorded events, the repository stores aggregate state without events, and successful command handlers publish their events through the `EventPublisher` port. The HTTP routes currently cover Create Journey and Get Journey; Add Companion and Remove Companion exist as command handlers and are not yet exposed through HTTP. e).
+Event handling is implemented: `Journey.pull_events()` returns and clears the recorded events, the repository stores aggregate state without events, and successful command handlers publish their events through the `EventPublisher` port. The HTTP routes currently cover Create Journey and Get Journey; Add Companion and Remove Companion exist as command handlers and are not yet exposed through HTTP.
 
 ## Task 2: Frontend continuation
 
-TODO: @bengoldgamer add frontend continuation report here
+The frontend setup (Vue, Vuetify, Vite, API proxy) already existed. On top of it we built the first user-facing feature: creating a journey. It runs through the whole stack, from the form in the browser to the existing Create Journey use case.
+
+**Implemented**
+
+- **Home page:** [`HomeView.vue`](../frontend/src/views/HomeView.vue) replaces the demo content of the Vue template and links to the form.
+- **Create journey form:** [`CreateJourneyView.vue`](../frontend/src/views/journey_management/CreateJourneyView.vue) is available at `/journeys/new` and has fields for title, start date and end date.
+- **HTTP route:** `POST /api/journey_management/create_journey` returns 201 with the created journey, or 422 with a reason if the title or timeframe is invalid (PR #21).
+- **Connecting both:** The form sends its data to the route and shows either a success message or an error. It distinguishes between a journey rejected by the domain, incomplete data and an unreachable backend (PR #22).
+
+We also removed template styles that restricted the layout and overrode Vuetify, and enabled polling in the Vite dev server, because Docker on Windows does not forward file changes into the container.
+
+**Validation stays in the backend**
+
+The form does not check titles or dates itself. These rules already exist in `Journey.create()`, and the backend has to enforce them anyway because requests can bypass the browser. Repeating them in the frontend would mean maintaining them twice. The disadvantage is that the user only sees one error at a time, and only after submitting.
+
+**Tests**
+
+We worked test-first with separate red and green commits. The component tests use Vitest and Vue Test Utils and replace `fetch` with a stub, so they run without a backend. They cover the form fields, the navigation, the request that is sent and all four outcomes (success, rejected, incomplete, unreachable). The route has its own backend tests.
+
+**Current limitations**
+
+- There is no login yet. The form sends no user identity, so the backend assigns created journeys to a placeholder user.
+- Created journeys cannot be viewed in the frontend yet. A journey detail view is our next step.
+
+**LLM usage**
+
+This was our first feature built with Vue. The LLM explained the concepts and recommended validating in both the frontend and the backend. We decided against that to avoid duplicating the domain rules.
 
 ## Task 3: Aspect Oriented Programming (AOP)
 
