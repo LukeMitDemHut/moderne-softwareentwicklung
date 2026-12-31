@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from itertools import pairwise
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
@@ -120,7 +121,7 @@ class Journey:
             destination,
             *self._destinations[insert_at:],
         ]
-        for previous, following in zip(candidates, candidates[1:]):
+        for previous, following in pairwise(candidates):
             if previous.end_date > following.start_date:
                 raise InvalidDestinationTimeframe(
                     "Destination timeframes must not overlap"
