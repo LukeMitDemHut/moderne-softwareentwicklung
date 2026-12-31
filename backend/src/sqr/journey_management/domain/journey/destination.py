@@ -11,7 +11,7 @@ from sqr.journey_management.domain.journey.destination_location import (
 )
 
 
-@dataclass
+@dataclass(eq=False)
 class Destination:
     id: UUID
     name: str
@@ -41,3 +41,9 @@ class Destination:
             start_date=start_date,
             end_date=end_date,
         )
+
+    def __eq__(self, other: object) -> bool:
+        return isinstance(other, Destination) and self.id == other.id
+
+    def __hash__(self) -> int:
+        return hash(self.id)
