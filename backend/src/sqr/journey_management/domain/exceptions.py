@@ -30,6 +30,22 @@ class InvalidDestinationLocation(DomainError):
     """Raised when the location of a destination is not valid."""
 
 
+class InvalidActivityLocation(DomainError):
+    """Raised when the location of an activity is not valid."""
+
+
+class InvalidActivityName(DomainError):
+    """Name of the activity is invalid."""
+
+
+class InvalidActivityDescription(DomainError):
+    """Description of the activity is invalid."""
+
+
+class InvalidActivityTimeframe(DomainError):
+    """Raised when the timeframe of an activity is not valid."""
+
+
 class InvalidDestinationName(DomainError):
     """Name of the destination is invalid."""
 
