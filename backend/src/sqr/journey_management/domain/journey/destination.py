@@ -3,6 +3,7 @@ from datetime import date
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    InvalidActivityTimeframe,
     InvalidDestinationName,
     InvalidDestinationTimeframe,
 )
@@ -50,6 +51,15 @@ class Destination:
         return tuple(self._activities)
 
     def add_activity(self, activity: Activity) -> None:
+        """Adds an activity. Invariant: its timeframe lies within the
+        destination timeframe."""
+        if (
+            activity.start_datetime.date() < self.start_date
+            or activity.end_datetime.date() > self.end_date
+        ):
+            raise InvalidActivityTimeframe(
+                "Activity timeframe must lie within the destination timeframe"
+            )
         self._activities.append(activity)
 
     def __eq__(self, other: object) -> bool:
