@@ -9,8 +9,8 @@ from sqr.journey_management.application.commands.add_destination import (
 )
 from sqr.journey_management.application.errors import NotPermitted
 from sqr.journey_management.domain.exceptions import (
-    DestinationNameAlreadyExists,
     InvalidDestinationName,
+    InvalidDestinationTimeframe,
     JourneyNotFound,
 )
 from sqr.journey_management.domain.journey.destination_location import (
@@ -141,13 +141,13 @@ def test_global_domain_errors_are_propagated():
     handler = AddDestinationHandler(repo)
     handler.execute(_command(journey.id), now=NOW)
 
-    with pytest.raises(DestinationNameAlreadyExists):
+    with pytest.raises(InvalidDestinationTimeframe):
         handler.execute(
             _command(
                 journey.id,
-                name="LISSABON",
-                start_date=date(2030, 1, 5),
-                end_date=date(2030, 1, 6),
+                name="Porto",
+                start_date=date(2030, 1, 3),
+                end_date=date(2030, 1, 5),
             ),
             now=NOW,
         )

@@ -3,10 +3,7 @@ from uuid import UUID
 
 import pytest
 
-from sqr.journey_management.domain.exceptions import (
-    DestinationNameAlreadyExists,
-    InvalidDestinationTimeframe,
-)
+from sqr.journey_management.domain.exceptions import InvalidDestinationTimeframe
 from sqr.journey_management.domain.journey.destination import Destination
 from sqr.journey_management.domain.journey.destination_location import (
     DestinationLocation,
@@ -54,19 +51,15 @@ def test_add_destination_adds_it_to_the_journey():
     assert journey.destinations == (destination,)
 
 
-def test_add_destination_rejects_duplicate_name_case_insensitively():
+def test_add_destination_allows_duplicate_name_case_insensitively():
     journey = _journey_with_destination_timeframe()
-    journey.add_destination(
-        _destination("Lissabon", date(2030, 1, 2), date(2030, 1, 4)), now=NOW
-    )
+    first = _destination("Lissabon", date(2030, 1, 2), date(2030, 1, 4))
+    second = _destination("  LISSABON  ", date(2030, 1, 5), date(2030, 1, 6))
+    journey.add_destination(first, now=NOW)
 
-    with pytest.raises(DestinationNameAlreadyExists):
-        journey.add_destination(
-            _destination("  LISSABON  ", date(2030, 1, 5), date(2030, 1, 6)),
-            now=NOW,
-        )
+    journey.add_destination(second, now=NOW)
 
-    assert len(journey.destinations) == 1
+    assert journey.destinations == (first, second)
 
 
 @pytest.mark.parametrize(
@@ -175,19 +168,6 @@ def test_add_destination_records_destination_added_event():
         end_date=destination.end_date,
         occurred_at=NOW,
     )
-
-
-def test_add_destination_checks_duplicate_name_before_timeframe_containment():
-    journey = _journey_with_destination_timeframe()
-    journey.add_destination(
-        _destination("Lissabon", date(2030, 1, 2), date(2030, 1, 4)), now=NOW
-    )
-
-    with pytest.raises(DestinationNameAlreadyExists):
-        journey.add_destination(
-            _destination("lissabon", date(2029, 12, 1), date(2029, 12, 2)),
-            now=NOW,
-        )
 
 
 def test_add_destination_records_no_event_on_failure():
