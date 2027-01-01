@@ -47,8 +47,16 @@ class Destination:
 
     @property
     def activities(self) -> tuple[Activity, ...]:
-        """Read-only view of all activities."""
-        return tuple(self._activities)
+        """Read-only view of all activities in derived order."""
+        return tuple(
+            sorted(
+                self._activities,
+                key=lambda activity: (
+                    activity.start_datetime,
+                    activity.end_datetime,
+                ),
+            )
+        )
 
     def add_activity(self, activity: Activity) -> None:
         """Adds an activity. Invariant: its timeframe lies within the
