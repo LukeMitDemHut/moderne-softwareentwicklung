@@ -12,7 +12,6 @@ def test_the_application_answers_a_health_probe():
     assert response.json() == {"status": "ok"}
 
 
-
 def test_unknown_method_on_health_route_returns_method_not_allowed():
     client = TestClient(create_app())
 

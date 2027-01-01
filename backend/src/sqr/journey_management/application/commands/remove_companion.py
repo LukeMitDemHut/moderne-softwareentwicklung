@@ -4,7 +4,11 @@ from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
+from sqr.journey_management.application.aspects.publishes_events import (
+    publishes_events,
+)
 from sqr.journey_management.application.errors import NotPermitted
+from sqr.journey_management.application.ports import EventPublisher
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.repositories import JourneyRepository
 
@@ -21,9 +25,13 @@ class RemoveCompanion:
 class RemoveCompanionHandler:
     """Authority: only the owner or the target themselves. Consistency: the aggregate."""
 
-    def __init__(self, journey_repository: JourneyRepository):
+    def __init__(
+        self, journey_repository: JourneyRepository, publisher: EventPublisher
+    ):
         self._journeys = journey_repository
+        self.publisher = publisher
 
+    @publishes_events
     def execute(self, command: RemoveCompanion, now: datetime) -> Journey:
         journey = self._journeys.find_by_id(command.journey_id)
         actor_may_remove = command.actor_id in (

@@ -29,4 +29,3 @@ class JourneyRepository(ABC):
         Raises:
             JourneyNotFound: If no journey with this identity exists.
         """
-

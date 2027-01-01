@@ -40,9 +40,9 @@ def get_journey(
 
 @router.post("/journey_management/create_journey", status_code=201)
 def create_journey(
-        request: CreateJourneyRequest,
-        actor: Annotated[UUID, Depends(get_actor)],
-        handler: Annotated[CreateJourneyHandler, Depends(get_create_journey_handler)],
+    request: CreateJourneyRequest,
+    actor: Annotated[UUID, Depends(get_actor)],
+    handler: Annotated[CreateJourneyHandler, Depends(get_create_journey_handler)],
 ) -> JourneyReadModel:
     """Answers the CreateJourney use case with the created journey's HTTP view."""
     command = CreateJourney(

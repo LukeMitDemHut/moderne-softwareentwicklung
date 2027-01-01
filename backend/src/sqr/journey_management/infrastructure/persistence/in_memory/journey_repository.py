@@ -19,7 +19,9 @@ class InMemoryJourneyRepository(JourneyRepository):
 
     def save(self, journey: Journey) -> None:
         """Commits the aggregate's current state, keyed by its identity."""
-        self._journeys[journey.id] = deepcopy(journey)
+        journey_to_save = deepcopy(journey)
+        journey_to_save.events.clear()
+        self._journeys[journey.id] = journey_to_save
 
     def find_by_id(self, journey_id: UUID) -> Journey:
         """Materializes a fresh journey from the stored state, or raises loudly."""
