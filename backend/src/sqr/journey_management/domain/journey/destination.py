@@ -1,11 +1,13 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    InvalidActivityTimeframe,
     InvalidDestinationName,
     InvalidDestinationTimeframe,
 )
+from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.destination_location import (
     DestinationLocation,
 )
@@ -18,6 +20,7 @@ class Destination:
     location: DestinationLocation
     start_date: date
     end_date: date
+    _activities: list[Activity] = field(default_factory=list)
 
     @classmethod
     def create(
@@ -41,6 +44,31 @@ class Destination:
             start_date=start_date,
             end_date=end_date,
         )
+
+    @property
+    def activities(self) -> tuple[Activity, ...]:
+        """Read-only view of all activities in derived order."""
+        return tuple(
+            sorted(
+                self._activities,
+                key=lambda activity: (
+                    activity.start_datetime,
+                    activity.end_datetime,
+                ),
+            )
+        )
+
+    def add_activity(self, activity: Activity) -> None:
+        """Adds an activity. Invariant: its timeframe lies within the
+        destination timeframe."""
+        if (
+            activity.start_datetime.date() < self.start_date
+            or activity.end_datetime.date() > self.end_date
+        ):
+            raise InvalidActivityTimeframe(
+                "Activity timeframe must lie within the destination timeframe"
+            )
+        self._activities.append(activity)
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Destination) and self.id == other.id
