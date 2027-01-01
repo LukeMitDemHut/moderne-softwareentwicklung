@@ -5,7 +5,6 @@ from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
     CompanionNotFound,
-    DestinationNameAlreadyExists,
     InvalidDestinationTimeframe,
     InvalidJourneyTimeframe,
     InvalidJourneyTitle,
@@ -89,17 +88,10 @@ class Journey:
         return tuple(self._destinations)
 
     def add_destination(self, destination: Destination, now: datetime) -> None:
-        """Adds a destination. Invariants: unique name, timeframe within the
-        journey, and chronologically ordered non-overlapping timeframes.
+        """Adds a destination. Invariants: timeframe within the journey and
+        chronologically ordered non-overlapping timeframes.
 
         Records DestinationAdded — only when the addition actually happened."""
-        if any(
-            existing.name.casefold() == destination.name.casefold()
-            for existing in self._destinations
-        ):
-            raise DestinationNameAlreadyExists(
-                f"Destination '{destination.name}' already exists in this journey"
-            )
         if (
             destination.start_date < self.start_date
             or destination.end_date > self.end_date

@@ -36,7 +36,3 @@ class InvalidDestinationName(DomainError):
 
 class InvalidDestinationTimeframe(DomainError):
     """Raised when the timeframe of a destination is not valid."""
-
-
-class DestinationNameAlreadyExists(DomainError):
-    """Raised when a destination name is already used within the journey."""
