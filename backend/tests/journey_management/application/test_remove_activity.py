@@ -1,0 +1,86 @@
+from datetime import UTC, date, datetime
+from uuid import UUID
+
+from sqr.journey_management.application.commands.remove_activity import (
+    RemoveActivity,
+    RemoveActivityHandler,
+)
+from sqr.journey_management.domain.journey.activity import Activity
+from sqr.journey_management.domain.journey.activity_location import ActivityLocation
+from sqr.journey_management.domain.journey.destination import Destination
+from sqr.journey_management.domain.journey.destination_location import (
+    DestinationLocation,
+    OsmType,
+)
+from sqr.journey_management.domain.journey.events.activity_removed import ActivityRemoved
+from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
+    InMemoryJourneyRepository,
+)
+
+NOW = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
+OWNER_ID = UUID("11111111-1111-1111-1111-111111111111")
+
+
+def _arrange():
+    repo = InMemoryJourneyRepository()
+    journey = Journey.create(
+        title="Portugal",
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 10),
+        now=NOW,
+        user_id=OWNER_ID,
+    )
+    destination = Destination.create(
+        name="Lissabon",
+        location=DestinationLocation(osm_id=123456, type=OsmType.NODE),
+        start_date=date(2030, 1, 1),
+        end_date=date(2030, 1, 5),
+    )
+    journey.add_destination(destination, now=NOW)
+    activity = Activity.create(
+        name="Stadtführung",
+        description="Historisches Zentrum",
+        location=ActivityLocation(osm_id=654321, type=OsmType.NODE),
+        start_datetime=datetime(2030, 1, 2, 9, 0, tzinfo=UTC),
+        end_datetime=datetime(2030, 1, 2, 12, 0, tzinfo=UTC),
+    )
+    journey.add_activity(destination.id, activity, now=NOW)
+    repo.save(journey)
+    return repo, journey, destination, activity
+
+
+def _command(
+    journey_id: UUID,
+    activity_id: UUID,
+    actor_id: UUID = OWNER_ID,
+) -> RemoveActivity:
+    return RemoveActivity(
+        actor_id=actor_id,
+        journey_id=journey_id,
+        activity_id=activity_id,
+    )
+
+
+def test_a_member_with_write_permission_removes_an_activity(publisher):
+    repo, journey, destination, activity = _arrange()
+    handler = RemoveActivityHandler(repo, publisher)
+
+    updated = handler.execute(
+        _command(journey.id, activity.id),
+        now=NOW,
+    )
+
+    assert updated.destinations[0].activities == ()
+    stored = repo.find_by_id(journey.id)
+    assert stored.destinations[0].activities == ()
+    assert publisher.published == [
+        ActivityRemoved(
+            journey_id=journey.id,
+            activity_id=activity.id,
+            destination_id=destination.id,
+            name=activity.name,
+            occurred_at=NOW,
+        )
+    ]
+    assert updated.events == []
