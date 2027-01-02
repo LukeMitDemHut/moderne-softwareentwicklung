@@ -80,3 +80,50 @@ def test_change_activity_details_updates_fields_and_records_event():
         end_datetime=new_end,
         occurred_at=NOW,
     )
+
+
+def test_change_activity_details_moves_activity_to_another_destination():
+    journey, first_destination, activity = _arrange()
+    second_destination = Destination.create(
+        name="Porto",
+        location=DestinationLocation(osm_id=222222, type=OsmType.NODE),
+        start_date=date(2030, 1, 5),
+        end_date=date(2030, 1, 8),
+    )
+    journey.add_destination(second_destination, now=NOW)
+    new_location = ActivityLocation(osm_id=777777, type=OsmType.WAY)
+    new_start = datetime(2030, 1, 6, 9, 0, tzinfo=UTC)
+    new_end = datetime(2030, 1, 6, 12, 0, tzinfo=UTC)
+
+    journey.change_activity_details(
+        activity_id=activity.id,
+        destination_id=second_destination.id,
+        name="Porto-Tour",
+        description="Altstadt",
+        location=new_location,
+        start_datetime=new_start,
+        end_datetime=new_end,
+        now=NOW,
+    )
+
+    assert journey.destinations[0].activities == ()
+    moved = journey.destinations[1].activities
+    assert len(moved) == 1
+    assert moved[0].id == activity.id
+    assert moved[0].name == "Porto-Tour"
+    assert moved[0].description == "Altstadt"
+    assert moved[0].location == new_location
+    assert moved[0].start_datetime == new_start
+    assert moved[0].end_datetime == new_end
+    assert journey.events[-1] == ActivityDetailsChanged(
+        journey_id=journey.id,
+        activity_id=activity.id,
+        previous_destination_id=first_destination.id,
+        destination_id=second_destination.id,
+        name="Porto-Tour",
+        description="Altstadt",
+        location=new_location,
+        start_datetime=new_start,
+        end_datetime=new_end,
+        occurred_at=NOW,
+    )
