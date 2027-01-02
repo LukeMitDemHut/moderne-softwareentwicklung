@@ -11,6 +11,7 @@ from sqr.journey_management.domain.exceptions import (
     OwnerCannotBeRemoved,
     UserAlreadyCompanion,
 )
+from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.destination import Destination
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import (
@@ -130,6 +131,16 @@ class Journey:
                 occurred_at=now,
             )
         )
+
+    def add_activity(
+        self, destination_id: UUID, activity: Activity, now: datetime
+    ) -> None:
+        destination = next(
+            destination
+            for destination in self._destinations
+            if destination.id == destination_id
+        )
+        destination.add_activity(activity)
 
     def share_journey(
         self,
