@@ -201,6 +201,15 @@ class Journey:
             and activity.end_datetime == end_datetime
         ):
             return
+        Activity.validate_details(
+            name=name,
+            description=description,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+        )
+        target_destination.validate_activity_timeframe(
+            start_datetime, end_datetime
+        )
         activity.change_details(
             name=name,
             description=description,

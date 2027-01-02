@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
@@ -58,16 +58,23 @@ class Destination:
             )
         )
 
-    def add_activity(self, activity: Activity) -> None:
-        """Adds an activity. Invariant: its timeframe lies within the
-        destination timeframe."""
+    def validate_activity_timeframe(
+        self, start_datetime: datetime, end_datetime: datetime
+    ) -> None:
         if (
-            activity.start_datetime.date() < self.start_date
-            or activity.end_datetime.date() > self.end_date
+            start_datetime.date() < self.start_date
+            or end_datetime.date() > self.end_date
         ):
             raise InvalidActivityTimeframe(
                 "Activity timeframe must lie within the destination timeframe"
             )
+
+    def add_activity(self, activity: Activity) -> None:
+        """Adds an activity. Invariant: its timeframe lies within the
+        destination timeframe."""
+        self.validate_activity_timeframe(
+            activity.start_datetime, activity.end_datetime
+        )
         self._activities.append(activity)
 
     def remove_activity(self, activity: Activity) -> None:

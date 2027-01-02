@@ -19,15 +19,13 @@ class Activity:
     start_datetime: datetime
     end_datetime: datetime
 
-    @classmethod
-    def create(
-        cls,
+    @staticmethod
+    def validate_details(
         name: str,
         description: str,
-        location: ActivityLocation,
         start_datetime: datetime,
         end_datetime: datetime,
-    ) -> "Activity":
+    ) -> str:
         name = name.strip()
         if not name:
             raise InvalidActivityName("Name must not be empty")
@@ -39,6 +37,23 @@ class Activity:
             raise InvalidActivityTimeframe(
                 "Start must not be after end"
             )
+        return name
+
+    @classmethod
+    def create(
+        cls,
+        name: str,
+        description: str,
+        location: ActivityLocation,
+        start_datetime: datetime,
+        end_datetime: datetime,
+    ) -> "Activity":
+        name = cls.validate_details(
+            name=name,
+            description=description,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+        )
         return cls(
             id=uuid4(),
             name=name,
@@ -56,6 +71,12 @@ class Activity:
         start_datetime: datetime,
         end_datetime: datetime,
     ) -> None:
+        name = self.validate_details(
+            name=name,
+            description=description,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+        )
         self.name = name
         self.description = description
         self.location = location
