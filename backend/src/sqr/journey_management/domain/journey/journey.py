@@ -4,6 +4,7 @@ from itertools import pairwise
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    ActivityNotFound,
     CompanionNotFound,
     DestinationNotFound,
     InvalidDestinationTimeframe,
@@ -178,20 +179,30 @@ class Journey:
         now: datetime,
     ) -> None:
         current_destination = next(
-            destination
-            for destination in self._destinations
-            if any(activity.id == activity_id for activity in destination.activities)
+            (
+                destination
+                for destination in self._destinations
+                if any(activity.id == activity_id for activity in destination.activities)
+            ),
+            None,
         )
+        if current_destination is None:
+            raise ActivityNotFound(f"No activity with id '{activity_id}'")
         activity = next(
             activity
             for activity in current_destination.activities
             if activity.id == activity_id
         )
         target_destination = next(
-            destination
-            for destination in self._destinations
-            if destination.id == destination_id
+            (
+                destination
+                for destination in self._destinations
+                if destination.id == destination_id
+            ),
+            None,
         )
+        if target_destination is None:
+            raise DestinationNotFound(f"No destination with id '{destination_id}'")
         if (
             current_destination.id == target_destination.id
             and activity.name == name
