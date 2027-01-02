@@ -199,6 +199,9 @@ class Journey:
             start_datetime=start_datetime,
             end_datetime=end_datetime,
         )
+        if current_destination.id != target_destination.id:
+            target_destination.add_activity(activity)
+            current_destination.remove_activity(activity)
         self.events.append(
             ActivityDetailsChanged(
                 journey_id=self.id,

@@ -70,6 +70,9 @@ class Destination:
             )
         self._activities.append(activity)
 
+    def remove_activity(self, activity: Activity) -> None:
+        self._activities.remove(activity)
+
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Destination) and self.id == other.id
 
