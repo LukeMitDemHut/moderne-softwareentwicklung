@@ -1,8 +1,12 @@
 from datetime import UTC, date, datetime
+from uuid import uuid4
 
 import pytest
 
-from sqr.journey_management.domain.exceptions import InvalidActivityTimeframe
+from sqr.journey_management.domain.exceptions import (
+    ActivityNotFound,
+    InvalidActivityTimeframe,
+)
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -145,3 +149,14 @@ def test_overlapping_activities_are_allowed_and_sorted():
     destination.add_activity(short_same_start)
 
     assert destination.activities == (short_same_start, long_activity, inside)
+
+
+def test_remove_activity_rejects_an_unknown_activity():
+    destination = _destination()
+    activity = _activity()
+    destination.add_activity(activity)
+
+    with pytest.raises(ActivityNotFound):
+        destination.remove_activity(uuid4())
+
+    assert destination.activities == (activity,)

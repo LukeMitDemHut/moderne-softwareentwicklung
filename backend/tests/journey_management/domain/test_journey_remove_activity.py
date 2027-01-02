@@ -1,6 +1,9 @@
 from datetime import UTC, date, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
+import pytest
+
+from sqr.journey_management.domain.exceptions import ActivityNotFound
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -63,3 +66,14 @@ def test_remove_activity_removes_only_that_activity_and_records_event():
         name=first.name,
         occurred_at=NOW,
     )
+
+
+def test_remove_activity_rejects_an_unknown_activity():
+    journey, destination, first, second = _arrange()
+    event_count = len(journey.events)
+
+    with pytest.raises(ActivityNotFound):
+        journey.remove_activity(uuid4(), now=NOW)
+
+    assert journey.destinations[0].activities == (first, second)
+    assert len(journey.events) == event_count
