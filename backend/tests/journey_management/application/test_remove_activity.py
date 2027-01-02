@@ -15,7 +15,9 @@ from sqr.journey_management.domain.journey.destination_location import (
     DestinationLocation,
     OsmType,
 )
-from sqr.journey_management.domain.journey.events.activity_removed import ActivityRemoved
+from sqr.journey_management.domain.journey.events.activity_removed import (
+    ActivityRemoved,
+)
 from sqr.journey_management.domain.journey.journey import Journey
 from sqr.journey_management.domain.journey.permission import Permission
 from sqr.journey_management.domain.journey.role import Role
@@ -100,7 +102,7 @@ def test_a_member_with_write_permission_removes_an_activity(publisher):
 
 
 def test_a_companion_with_write_permission_can_remove_an_activity(publisher):
-    repo, journey, destination, activity = _arrange(
+    repo, journey, _destination, activity = _arrange(
         companion_permission=Permission.WRITE
     )
     handler = RemoveActivityHandler(repo, publisher)
@@ -117,7 +119,7 @@ def test_a_companion_with_write_permission_can_remove_an_activity(publisher):
 
 
 def test_a_companion_with_read_permission_cannot_remove_an_activity(publisher):
-    repo, journey, destination, activity = _arrange(
+    repo, journey, _destination, activity = _arrange(
         companion_permission=Permission.READ
     )
     handler = RemoveActivityHandler(repo, publisher)

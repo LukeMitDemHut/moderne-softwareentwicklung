@@ -11,7 +11,9 @@ from sqr.journey_management.domain.journey.destination_location import (
     DestinationLocation,
     OsmType,
 )
-from sqr.journey_management.domain.journey.events.activity_removed import ActivityRemoved
+from sqr.journey_management.domain.journey.events.activity_removed import (
+    ActivityRemoved,
+)
 from sqr.journey_management.domain.journey.journey import Journey
 
 NOW = datetime(2026, 11, 18, 10, 0, tzinfo=UTC)
@@ -69,7 +71,7 @@ def test_remove_activity_removes_only_that_activity_and_records_event():
 
 
 def test_remove_activity_rejects_an_unknown_activity():
-    journey, destination, first, second = _arrange()
+    journey, _destination, first, second = _arrange()
     event_count = len(journey.events)
 
     with pytest.raises(ActivityNotFound):
