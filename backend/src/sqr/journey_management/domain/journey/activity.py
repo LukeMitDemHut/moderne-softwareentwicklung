@@ -48,6 +48,20 @@ class Activity:
             end_datetime=end_datetime,
         )
 
+    def change_details(
+        self,
+        name: str,
+        description: str,
+        location: ActivityLocation,
+        start_datetime: datetime,
+        end_datetime: datetime,
+    ) -> None:
+        self.name = name
+        self.description = description
+        self.location = location
+        self.start_datetime = start_datetime
+        self.end_datetime = end_datetime
+
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Activity) and self.id == other.id
 
