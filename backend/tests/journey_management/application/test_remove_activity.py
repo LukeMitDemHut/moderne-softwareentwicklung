@@ -99,6 +99,23 @@ def test_a_member_with_write_permission_removes_an_activity(publisher):
     assert updated.events == []
 
 
+def test_a_companion_with_write_permission_can_remove_an_activity(publisher):
+    repo, journey, destination, activity = _arrange(
+        companion_permission=Permission.WRITE
+    )
+    handler = RemoveActivityHandler(repo, publisher)
+
+    updated = handler.execute(
+        _command(journey.id, activity.id, actor_id=COMPANION_ID),
+        now=NOW,
+    )
+
+    assert updated.destinations[0].activities == ()
+    stored = repo.find_by_id(journey.id)
+    assert stored.destinations[0].activities == ()
+    assert len(publisher.published) == 1
+
+
 def test_a_companion_with_read_permission_cannot_remove_an_activity(publisher):
     repo, journey, destination, activity = _arrange(
         companion_permission=Permission.READ
