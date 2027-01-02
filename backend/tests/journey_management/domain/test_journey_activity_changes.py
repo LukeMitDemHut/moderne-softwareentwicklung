@@ -1,9 +1,13 @@
 from datetime import UTC, date, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import pytest
 
-from sqr.journey_management.domain.exceptions import InvalidActivityTimeframe
+from sqr.journey_management.domain.exceptions import (
+    ActivityNotFound,
+    DestinationNotFound,
+    InvalidActivityTimeframe,
+)
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -229,4 +233,58 @@ def test_move_activity_rejects_timeframe_outside_target_destination():
     ) == original
     assert journey.destinations[0].activities == (activity,)
     assert journey.destinations[1].activities == ()
+    assert len(journey.events) == event_count
+
+
+def test_change_activity_details_rejects_an_unknown_activity():
+    journey, destination, activity = _arrange()
+    event_count = len(journey.events)
+
+    with pytest.raises(ActivityNotFound):
+        journey.change_activity_details(
+            activity_id=uuid4(),
+            destination_id=destination.id,
+            name="Museumsbesuch",
+            description="Moderne Kunst",
+            location=ActivityLocation(osm_id=777777, type=OsmType.WAY),
+            start_datetime=datetime(2030, 1, 3, 10, 0, tzinfo=UTC),
+            end_datetime=datetime(2030, 1, 3, 14, 0, tzinfo=UTC),
+            now=NOW,
+        )
+
+    assert journey.destinations[0].activities == (activity,)
+    assert len(journey.events) == event_count
+
+
+def test_change_activity_details_rejects_an_unknown_destination():
+    journey, destination, activity = _arrange()
+    event_count = len(journey.events)
+    original = (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    )
+
+    with pytest.raises(DestinationNotFound):
+        journey.change_activity_details(
+            activity_id=activity.id,
+            destination_id=uuid4(),
+            name="Museumsbesuch",
+            description="Moderne Kunst",
+            location=ActivityLocation(osm_id=777777, type=OsmType.WAY),
+            start_datetime=datetime(2030, 1, 3, 10, 0, tzinfo=UTC),
+            end_datetime=datetime(2030, 1, 3, 14, 0, tzinfo=UTC),
+            now=NOW,
+        )
+
+    assert (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    ) == original
+    assert journey.destinations[0].activities == (activity,)
     assert len(journey.events) == event_count
