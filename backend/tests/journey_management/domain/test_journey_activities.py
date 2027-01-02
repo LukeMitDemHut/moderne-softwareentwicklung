@@ -1,6 +1,9 @@
 from datetime import UTC, date, datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
+import pytest
+
+from sqr.journey_management.domain.exceptions import DestinationNotFound
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -46,3 +49,15 @@ def test_add_activity_adds_it_to_the_destination():
 
     assert journey.destinations == (destination,)
     assert journey.destinations[0].activities == (activity,)
+
+
+def test_add_activity_rejects_an_unknown_destination():
+    journey, destination, activity = _arrange()
+    event_count = len(journey.events)
+
+    with pytest.raises(DestinationNotFound):
+        journey.add_activity(uuid4(), activity, now=NOW)
+
+    assert journey.destinations == (destination,)
+    assert destination.activities == ()
+    assert len(journey.events) == event_count
