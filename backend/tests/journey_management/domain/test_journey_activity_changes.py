@@ -1,6 +1,9 @@
 from datetime import UTC, date, datetime
 from uuid import UUID
 
+import pytest
+
+from sqr.journey_management.domain.exceptions import InvalidActivityTimeframe
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -151,3 +154,79 @@ def test_change_activity_details_with_identical_values_is_a_no_op():
     assert activity.location == ActivityLocation(osm_id=654321, type=OsmType.NODE)
     assert activity.start_datetime == datetime(2030, 1, 2, 9, 0, tzinfo=UTC)
     assert activity.end_datetime == datetime(2030, 1, 2, 12, 0, tzinfo=UTC)
+
+
+def test_change_activity_details_rejects_timeframe_outside_destination():
+    journey, destination, activity = _arrange()
+    event_count = len(journey.events)
+    original = (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    )
+
+    with pytest.raises(InvalidActivityTimeframe):
+        journey.change_activity_details(
+            activity_id=activity.id,
+            destination_id=destination.id,
+            name="Museumsbesuch",
+            description="Moderne Kunst",
+            location=ActivityLocation(osm_id=777777, type=OsmType.WAY),
+            start_datetime=datetime(2030, 1, 6, 9, 0, tzinfo=UTC),
+            end_datetime=datetime(2030, 1, 6, 12, 0, tzinfo=UTC),
+            now=NOW,
+        )
+
+    assert (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    ) == original
+    assert journey.destinations[0].activities == (activity,)
+    assert len(journey.events) == event_count
+
+
+def test_move_activity_rejects_timeframe_outside_target_destination():
+    journey, first_destination, activity = _arrange()
+    second_destination = Destination.create(
+        name="Porto",
+        location=DestinationLocation(osm_id=222222, type=OsmType.NODE),
+        start_date=date(2030, 1, 5),
+        end_date=date(2030, 1, 8),
+    )
+    journey.add_destination(second_destination, now=NOW)
+    event_count = len(journey.events)
+    original = (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    )
+
+    with pytest.raises(InvalidActivityTimeframe):
+        journey.change_activity_details(
+            activity_id=activity.id,
+            destination_id=second_destination.id,
+            name="Porto-Tour",
+            description="Altstadt",
+            location=ActivityLocation(osm_id=777777, type=OsmType.WAY),
+            start_datetime=datetime(2030, 1, 2, 9, 0, tzinfo=UTC),
+            end_datetime=datetime(2030, 1, 2, 12, 0, tzinfo=UTC),
+            now=NOW,
+        )
+
+    assert (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    ) == original
+    assert journey.destinations[0].activities == (activity,)
+    assert journey.destinations[1].activities == ()
+    assert len(journey.events) == event_count
