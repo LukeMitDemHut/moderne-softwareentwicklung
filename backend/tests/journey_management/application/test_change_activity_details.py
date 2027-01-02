@@ -123,6 +123,28 @@ def test_a_member_with_write_permission_changes_activity_details(publisher):
     assert updated.events == []
 
 
+def test_a_companion_with_write_permission_can_change_activity_details(publisher):
+    repo, journey, destination, activity = _arrange(
+        companion_permission=Permission.WRITE
+    )
+    handler = ChangeActivityDetailsHandler(repo, publisher)
+
+    updated = handler.execute(
+        _command(
+            journey.id,
+            destination.id,
+            activity.id,
+            actor_id=COMPANION_ID,
+        ),
+        now=NOW,
+    )
+
+    assert updated.destinations[0].activities[0].name == "Museumsbesuch"
+    stored = repo.find_by_id(journey.id)
+    assert stored.destinations[0].activities[0].name == "Museumsbesuch"
+    assert len(publisher.published) == 1
+
+
 def test_a_companion_with_read_permission_cannot_change_activity_details(publisher):
     repo, journey, destination, activity = _arrange(
         companion_permission=Permission.READ
