@@ -20,6 +20,9 @@ from sqr.journey_management.domain.journey.events.activity_added import Activity
 from sqr.journey_management.domain.journey.events.activity_details_changed import (
     ActivityDetailsChanged,
 )
+from sqr.journey_management.domain.journey.events.activity_removed import (
+    ActivityRemoved,
+)
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import (
     CompanionRemoved,
@@ -230,7 +233,7 @@ class Journey:
         )
         if current_destination.id != target_destination.id:
             target_destination.add_activity(activity)
-            current_destination.remove_activity(activity)
+            current_destination.remove_activity(activity.id)
         self.events.append(
             ActivityDetailsChanged(
                 journey_id=self.id,
@@ -242,6 +245,28 @@ class Journey:
                 location=activity.location,
                 start_datetime=activity.start_datetime,
                 end_datetime=activity.end_datetime,
+                occurred_at=now,
+            )
+        )
+
+    def remove_activity(self, activity_id: UUID, now: datetime) -> None:
+        current_destination = next(
+            destination
+            for destination in self._destinations
+            if any(activity.id == activity_id for activity in destination.activities)
+        )
+        activity = next(
+            activity
+            for activity in current_destination.activities
+            if activity.id == activity_id
+        )
+        current_destination.remove_activity(activity_id)
+        self.events.append(
+            ActivityRemoved(
+                journey_id=self.id,
+                activity_id=activity.id,
+                destination_id=current_destination.id,
+                name=activity.name,
                 occurred_at=now,
             )
         )

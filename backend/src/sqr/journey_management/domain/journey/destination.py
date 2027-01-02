@@ -77,8 +77,12 @@ class Destination:
         )
         self._activities.append(activity)
 
-    def remove_activity(self, activity: Activity) -> None:
-        self._activities.remove(activity)
+    def remove_activity(self, activity_id: UUID) -> None:
+        self._activities = [
+            activity
+            for activity in self._activities
+            if activity.id != activity_id
+        ]
 
     def __eq__(self, other: object) -> bool:
         return isinstance(other, Destination) and self.id == other.id
