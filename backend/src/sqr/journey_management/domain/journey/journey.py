@@ -192,6 +192,15 @@ class Journey:
             for destination in self._destinations
             if destination.id == destination_id
         )
+        if (
+            current_destination.id == target_destination.id
+            and activity.name == name
+            and activity.description == description
+            and activity.location == location
+            and activity.start_datetime == start_datetime
+            and activity.end_datetime == end_datetime
+        ):
+            return
         activity.change_details(
             name=name,
             description=description,
