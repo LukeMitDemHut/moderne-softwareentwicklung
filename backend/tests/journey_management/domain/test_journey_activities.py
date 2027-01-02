@@ -11,6 +11,7 @@ from sqr.journey_management.domain.journey.destination_location import (
     DestinationLocation,
     OsmType,
 )
+from sqr.journey_management.domain.journey.events.activity_added import ActivityAdded
 from sqr.journey_management.domain.journey.journey import Journey
 
 NOW = datetime(2026, 11, 18, 10, 0, tzinfo=UTC)
@@ -61,3 +62,22 @@ def test_add_activity_rejects_an_unknown_destination():
     assert journey.destinations == (destination,)
     assert destination.activities == ()
     assert len(journey.events) == event_count
+
+
+def test_add_activity_records_activity_added_event():
+    journey, destination, activity = _arrange()
+
+    journey.add_activity(destination.id, activity, now=NOW)
+
+    assert len(journey.events) == 3  # JourneyCreated + DestinationAdded + ActivityAdded
+    assert journey.events[2] == ActivityAdded(
+        journey_id=journey.id,
+        destination_id=destination.id,
+        activity_id=activity.id,
+        name=activity.name,
+        description=activity.description,
+        location=activity.location,
+        start_datetime=activity.start_datetime,
+        end_datetime=activity.end_datetime,
+        occurred_at=NOW,
+    )
