@@ -24,3 +24,15 @@ class UserAlreadyCompanion(DomainError):
 
 class OwnerCannotBeRemoved(DomainError):
     """Raised when removing the owner companion — a journey always keeps its owner."""
+
+
+class InvalidDestinationLocation(DomainError):
+    """Raised when the location of a destination is not valid."""
+
+
+class InvalidDestinationName(DomainError):
+    """Name of the destination is invalid."""
+
+
+class InvalidDestinationTimeframe(DomainError):
+    """Raised when the timeframe of a destination is not valid."""

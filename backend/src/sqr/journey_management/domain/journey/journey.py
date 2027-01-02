@@ -1,17 +1,23 @@
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from itertools import pairwise
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
     CompanionNotFound,
+    InvalidDestinationTimeframe,
     InvalidJourneyTimeframe,
     InvalidJourneyTitle,
     OwnerCannotBeRemoved,
     UserAlreadyCompanion,
 )
+from sqr.journey_management.domain.journey.destination import Destination
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import (
     CompanionRemoved,
+)
+from sqr.journey_management.domain.journey.events.destination_added import (
+    DestinationAdded,
 )
 from sqr.journey_management.domain.journey.events.domain_event import DomainEvent
 from sqr.journey_management.domain.journey.events.journey_created import JourneyCreated
@@ -28,6 +34,7 @@ class Journey:
     end_date: date
     events: list[DomainEvent] = field(default_factory=list)
     _companions: list[JourneyCompanion] = field(default_factory=list)
+    _destinations: list[Destination] = field(default_factory=list)
 
     @classmethod
     def create(
@@ -74,6 +81,55 @@ class Journey:
     def companions(self) -> tuple[JourneyCompanion, ...]:
         """Read-only view of all members, the owner included."""
         return tuple(self._companions)
+
+    @property
+    def destinations(self) -> tuple[Destination, ...]:
+        """Read-only view of all destinations in route order."""
+        return tuple(self._destinations)
+
+    def add_destination(self, destination: Destination, now: datetime) -> None:
+        """Adds a destination. Invariants: timeframe within the journey and
+        chronologically ordered non-overlapping timeframes.
+
+        Records DestinationAdded — only when the addition actually happened."""
+        if (
+            destination.start_date < self.start_date
+            or destination.end_date > self.end_date
+        ):
+            raise InvalidDestinationTimeframe(
+                "Destination timeframe must lie within the journey timeframe"
+            )
+        insert_at = next(
+            (
+                index
+                for index, existing in enumerate(self._destinations)
+                if (destination.start_date, destination.end_date)
+                < (existing.start_date, existing.end_date)
+            ),
+            len(self._destinations),
+        )
+        candidates = [
+            *self._destinations[:insert_at],
+            destination,
+            *self._destinations[insert_at:],
+        ]
+        for previous, following in pairwise(candidates):
+            if previous.end_date > following.start_date:
+                raise InvalidDestinationTimeframe(
+                    "Destination timeframes must not overlap"
+                )
+        self._destinations = candidates
+        self.events.append(
+            DestinationAdded(
+                journey_id=self.id,
+                destination_id=destination.id,
+                location=destination.location,
+                name=destination.name,
+                start_date=destination.start_date,
+                end_date=destination.end_date,
+                occurred_at=now,
+            )
+        )
 
     def share_journey(
         self,
