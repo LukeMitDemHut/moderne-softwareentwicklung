@@ -56,3 +56,7 @@ class InvalidDestinationTimeframe(DomainError):
 
 class DestinationNotFound(DomainError):
     """Raised when an activity targets a destination not in the journey."""
+
+
+class ActivityNotFound(DomainError):
+    """Raised when an operation targets an activity not in the journey."""

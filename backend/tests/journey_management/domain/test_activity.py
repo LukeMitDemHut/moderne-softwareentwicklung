@@ -211,3 +211,53 @@ def test_activity_is_not_equal_to_other_types():
     )
 
     assert activity != activity.id
+
+
+@pytest.mark.parametrize(
+    ("changes", "error"),
+    [
+        ({"name": "   "}, InvalidActivityName),
+        ({"description": "x" * 1001}, InvalidActivityDescription),
+        (
+            {"start_datetime": END, "end_datetime": START},
+            InvalidActivityTimeframe,
+        ),
+    ],
+    ids=["blank name", "description too long", "start after end"],
+)
+def test_change_activity_details_validates_local_rules_without_partial_change(
+    changes, error
+):
+    activity = Activity.create(
+        name="Stadtführung",
+        description="Historisches Zentrum",
+        location=_location(),
+        start_datetime=START,
+        end_datetime=END,
+    )
+    original = (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    )
+    arguments = {
+        "name": activity.name,
+        "description": activity.description,
+        "location": activity.location,
+        "start_datetime": activity.start_datetime,
+        "end_datetime": activity.end_datetime,
+        **changes,
+    }
+
+    with pytest.raises(error):
+        activity.change_details(**arguments)
+
+    assert (
+        activity.name,
+        activity.description,
+        activity.location,
+        activity.start_datetime,
+        activity.end_datetime,
+    ) == original

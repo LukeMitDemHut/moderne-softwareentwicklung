@@ -4,6 +4,7 @@ from itertools import pairwise
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    ActivityNotFound,
     CompanionNotFound,
     DestinationNotFound,
     InvalidDestinationTimeframe,
@@ -13,8 +14,12 @@ from sqr.journey_management.domain.exceptions import (
     UserAlreadyCompanion,
 )
 from sqr.journey_management.domain.journey.activity import Activity
+from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
 from sqr.journey_management.domain.journey.events.activity_added import ActivityAdded
+from sqr.journey_management.domain.journey.events.activity_details_changed import (
+    ActivityDetailsChanged,
+)
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import (
     CompanionRemoved,
@@ -153,6 +158,85 @@ class Journey:
                 journey_id=self.id,
                 destination_id=destination.id,
                 activity_id=activity.id,
+                name=activity.name,
+                description=activity.description,
+                location=activity.location,
+                start_datetime=activity.start_datetime,
+                end_datetime=activity.end_datetime,
+                occurred_at=now,
+            )
+        )
+
+    def change_activity_details(
+        self,
+        activity_id: UUID,
+        destination_id: UUID,
+        name: str,
+        description: str,
+        location: ActivityLocation,
+        start_datetime: datetime,
+        end_datetime: datetime,
+        now: datetime,
+    ) -> None:
+        current_destination = next(
+            (
+                destination
+                for destination in self._destinations
+                if any(activity.id == activity_id for activity in destination.activities)
+            ),
+            None,
+        )
+        if current_destination is None:
+            raise ActivityNotFound(f"No activity with id '{activity_id}'")
+        activity = next(
+            activity
+            for activity in current_destination.activities
+            if activity.id == activity_id
+        )
+        target_destination = next(
+            (
+                destination
+                for destination in self._destinations
+                if destination.id == destination_id
+            ),
+            None,
+        )
+        if target_destination is None:
+            raise DestinationNotFound(f"No destination with id '{destination_id}'")
+        if (
+            current_destination.id == target_destination.id
+            and activity.name == name
+            and activity.description == description
+            and activity.location == location
+            and activity.start_datetime == start_datetime
+            and activity.end_datetime == end_datetime
+        ):
+            return
+        Activity.validate_details(
+            name=name,
+            description=description,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+        )
+        target_destination.validate_activity_timeframe(
+            start_datetime, end_datetime
+        )
+        activity.change_details(
+            name=name,
+            description=description,
+            location=location,
+            start_datetime=start_datetime,
+            end_datetime=end_datetime,
+        )
+        if current_destination.id != target_destination.id:
+            target_destination.add_activity(activity)
+            current_destination.remove_activity(activity)
+        self.events.append(
+            ActivityDetailsChanged(
+                journey_id=self.id,
+                activity_id=activity.id,
+                previous_destination_id=current_destination.id,
+                destination_id=target_destination.id,
                 name=activity.name,
                 description=activity.description,
                 location=activity.location,
