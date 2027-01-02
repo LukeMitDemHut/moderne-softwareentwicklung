@@ -14,6 +14,7 @@ from sqr.journey_management.domain.exceptions import (
 )
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.destination import Destination
+from sqr.journey_management.domain.journey.events.activity_added import ActivityAdded
 from sqr.journey_management.domain.journey.events.companion_added import CompanionAdded
 from sqr.journey_management.domain.journey.events.companion_removed import (
     CompanionRemoved,
@@ -147,6 +148,19 @@ class Journey:
         if destination is None:
             raise DestinationNotFound(f"No destination with id '{destination_id}'")
         destination.add_activity(activity)
+        self.events.append(
+            ActivityAdded(
+                journey_id=self.id,
+                destination_id=destination.id,
+                activity_id=activity.id,
+                name=activity.name,
+                description=activity.description,
+                location=activity.location,
+                start_datetime=activity.start_datetime,
+                end_datetime=activity.end_datetime,
+                occurred_at=now,
+            )
+        )
 
     def share_journey(
         self,
