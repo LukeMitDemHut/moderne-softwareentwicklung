@@ -195,7 +195,7 @@ def test_change_activity_details_rejects_timeframe_outside_destination():
 
 
 def test_move_activity_rejects_timeframe_outside_target_destination():
-    journey, first_destination, activity = _arrange()
+    journey, _first_destination, activity = _arrange()
     second_destination = Destination.create(
         name="Porto",
         location=DestinationLocation(osm_id=222222, type=OsmType.NODE),
@@ -257,7 +257,7 @@ def test_change_activity_details_rejects_an_unknown_activity():
 
 
 def test_change_activity_details_rejects_an_unknown_destination():
-    journey, destination, activity = _arrange()
+    journey, _destination, activity = _arrange()
     event_count = len(journey.events)
     original = (
         activity.name,
