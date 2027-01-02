@@ -52,3 +52,7 @@ class InvalidDestinationName(DomainError):
 
 class InvalidDestinationTimeframe(DomainError):
     """Raised when the timeframe of a destination is not valid."""
+
+
+class DestinationNotFound(DomainError):
+    """Raised when an activity targets a destination not in the journey."""
