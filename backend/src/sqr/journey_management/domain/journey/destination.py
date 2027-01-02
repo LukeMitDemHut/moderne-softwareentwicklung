@@ -3,6 +3,7 @@ from datetime import date, datetime
 from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
+    ActivityNotFound,
     InvalidActivityTimeframe,
     InvalidDestinationName,
     InvalidDestinationTimeframe,
@@ -77,7 +78,13 @@ class Destination:
         )
         self._activities.append(activity)
 
-    def remove_activity(self, activity: Activity) -> None:
+    def remove_activity(self, activity_id: UUID) -> None:
+        activity = next(
+            (activity for activity in self._activities if activity.id == activity_id),
+            None,
+        )
+        if activity is None:
+            raise ActivityNotFound(f"No activity with id '{activity_id}'")
         self._activities.remove(activity)
 
     def __eq__(self, other: object) -> bool:
