@@ -1,10 +1,13 @@
 from datetime import UTC, date, datetime
 from uuid import UUID
 
+import pytest
+
 from sqr.journey_management.application.commands.add_activity import (
     AddActivity,
     AddActivityHandler,
 )
+from sqr.journey_management.application.errors import NotPermitted
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
 from sqr.journey_management.domain.journey.destination_location import (
@@ -13,21 +16,28 @@ from sqr.journey_management.domain.journey.destination_location import (
 )
 from sqr.journey_management.domain.journey.events.activity_added import ActivityAdded
 from sqr.journey_management.domain.journey.journey import Journey
+from sqr.journey_management.domain.journey.permission import Permission
+from sqr.journey_management.domain.journey.role import Role
 from sqr.journey_management.infrastructure.persistence.in_memory.journey_repository import (
     InMemoryJourneyRepository,
 )
 
 NOW = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
 OWNER_ID = UUID("11111111-1111-1111-1111-111111111111")
+COMPANION_ID = UUID("22222222-2222-2222-2222-222222222222")
 
 
 def _location():
     return ActivityLocation(osm_id=654321, type=OsmType.NODE)
 
 
-def _command(journey_id: UUID, destination_id: UUID) -> AddActivity:
+def _command(
+    journey_id: UUID,
+    destination_id: UUID,
+    actor_id: UUID = OWNER_ID,
+) -> AddActivity:
     return AddActivity(
-        actor_id=OWNER_ID,
+        actor_id=actor_id,
         journey_id=journey_id,
         destination_id=destination_id,
         name="Stadtführung",
@@ -38,7 +48,7 @@ def _command(journey_id: UUID, destination_id: UUID) -> AddActivity:
     )
 
 
-def _arrange():
+def _arrange(companion_permission: Permission | None = None):
     repo = InMemoryJourneyRepository()
     journey = Journey.create(
         title="Portugal",
@@ -54,6 +64,13 @@ def _arrange():
         end_date=date(2030, 1, 5),
     )
     journey.add_destination(destination, now=NOW)
+    if companion_permission is not None:
+        journey.share_journey(
+            COMPANION_ID,
+            now=NOW,
+            role=Role.COMPANION,
+            permission=companion_permission,
+        )
     repo.save(journey)
     return repo, journey, destination
 
@@ -90,3 +107,18 @@ def test_a_member_with_write_permission_adds_an_activity(publisher):
         )
     ]
     assert updated.events == []
+
+
+def test_a_companion_with_read_permission_cannot_add_an_activity(publisher):
+    repo, journey, destination = _arrange(companion_permission=Permission.READ)
+    handler = AddActivityHandler(repo, publisher)
+
+    with pytest.raises(NotPermitted):
+        handler.execute(
+            _command(journey.id, destination.id, actor_id=COMPANION_ID),
+            now=NOW,
+        )
+
+    assert destination.activities == ()
+    assert repo.find_by_id(journey.id).destinations[0].activities == ()
+    assert publisher.published == []
