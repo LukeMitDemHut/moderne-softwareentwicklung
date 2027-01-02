@@ -251,10 +251,15 @@ class Journey:
 
     def remove_activity(self, activity_id: UUID, now: datetime) -> None:
         current_destination = next(
-            destination
-            for destination in self._destinations
-            if any(activity.id == activity_id for activity in destination.activities)
+            (
+                destination
+                for destination in self._destinations
+                if any(activity.id == activity_id for activity in destination.activities)
+            ),
+            None,
         )
+        if current_destination is None:
+            raise ActivityNotFound(f"No activity with id '{activity_id}'")
         activity = next(
             activity
             for activity in current_destination.activities
