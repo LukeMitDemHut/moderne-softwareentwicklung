@@ -25,6 +25,7 @@ from sqr.journey_management.infrastructure.persistence.in_memory.journey_reposit
 NOW = datetime(2026, 12, 1, 10, 0, tzinfo=UTC)
 OWNER_ID = UUID("11111111-1111-1111-1111-111111111111")
 COMPANION_ID = UUID("22222222-2222-2222-2222-222222222222")
+NON_MEMBER_ID = UUID("33333333-3333-3333-3333-333333333333")
 
 
 def _location():
@@ -132,6 +133,21 @@ def test_a_companion_with_read_permission_cannot_add_an_activity(publisher):
     with pytest.raises(NotPermitted):
         handler.execute(
             _command(journey.id, destination.id, actor_id=COMPANION_ID),
+            now=NOW,
+        )
+
+    assert destination.activities == ()
+    assert repo.find_by_id(journey.id).destinations[0].activities == ()
+    assert publisher.published == []
+
+
+def test_a_non_member_cannot_add_an_activity(publisher):
+    repo, journey, destination = _arrange()
+    handler = AddActivityHandler(repo, publisher)
+
+    with pytest.raises(NotPermitted):
+        handler.execute(
+            _command(journey.id, destination.id, actor_id=NON_MEMBER_ID),
             now=NOW,
         )
 
