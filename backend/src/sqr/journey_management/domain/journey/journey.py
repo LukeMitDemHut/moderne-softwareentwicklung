@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 from sqr.journey_management.domain.exceptions import (
     CompanionNotFound,
+    DestinationNotFound,
     InvalidDestinationTimeframe,
     InvalidJourneyTimeframe,
     InvalidJourneyTitle,
@@ -136,10 +137,15 @@ class Journey:
         self, destination_id: UUID, activity: Activity, now: datetime
     ) -> None:
         destination = next(
-            destination
-            for destination in self._destinations
-            if destination.id == destination_id
+            (
+                destination
+                for destination in self._destinations
+                if destination.id == destination_id
+            ),
+            None,
         )
+        if destination is None:
+            raise DestinationNotFound(f"No destination with id '{destination_id}'")
         destination.add_activity(activity)
 
     def share_journey(
