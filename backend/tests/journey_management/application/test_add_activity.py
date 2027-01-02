@@ -109,6 +109,22 @@ def test_a_member_with_write_permission_adds_an_activity(publisher):
     assert updated.events == []
 
 
+def test_a_companion_with_write_permission_can_add_an_activity(publisher):
+    repo, journey, destination = _arrange(companion_permission=Permission.WRITE)
+    handler = AddActivityHandler(repo, publisher)
+
+    updated = handler.execute(
+        _command(journey.id, destination.id, actor_id=COMPANION_ID),
+        now=NOW,
+    )
+
+    assert len(updated.destinations[0].activities) == 1
+    assert repo.find_by_id(journey.id).destinations[0].activities == (
+        updated.destinations[0].activities
+    )
+    assert len(publisher.published) == 1
+
+
 def test_a_companion_with_read_permission_cannot_add_an_activity(publisher):
     repo, journey, destination = _arrange(companion_permission=Permission.READ)
     handler = AddActivityHandler(repo, publisher)
