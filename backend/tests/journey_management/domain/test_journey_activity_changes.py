@@ -127,3 +127,27 @@ def test_change_activity_details_moves_activity_to_another_destination():
         end_datetime=new_end,
         occurred_at=NOW,
     )
+
+
+def test_change_activity_details_with_identical_values_is_a_no_op():
+    journey, destination, activity = _arrange()
+    event_count = len(journey.events)
+
+    journey.change_activity_details(
+        activity_id=activity.id,
+        destination_id=destination.id,
+        name=activity.name,
+        description=activity.description,
+        location=activity.location,
+        start_datetime=activity.start_datetime,
+        end_datetime=activity.end_datetime,
+        now=NOW,
+    )
+
+    assert len(journey.events) == event_count
+    assert journey.destinations[0].activities == (activity,)
+    assert activity.name == "Stadtführung"
+    assert activity.description == "Historisches Zentrum"
+    assert activity.location == ActivityLocation(osm_id=654321, type=OsmType.NODE)
+    assert activity.start_datetime == datetime(2030, 1, 2, 9, 0, tzinfo=UTC)
+    assert activity.end_datetime == datetime(2030, 1, 2, 12, 0, tzinfo=UTC)
