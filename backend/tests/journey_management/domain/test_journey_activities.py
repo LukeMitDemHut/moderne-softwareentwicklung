@@ -3,7 +3,10 @@ from uuid import UUID, uuid4
 
 import pytest
 
-from sqr.journey_management.domain.exceptions import DestinationNotFound
+from sqr.journey_management.domain.exceptions import (
+    DestinationNotFound,
+    InvalidActivityTimeframe,
+)
 from sqr.journey_management.domain.journey.activity import Activity
 from sqr.journey_management.domain.journey.activity_location import ActivityLocation
 from sqr.journey_management.domain.journey.destination import Destination
@@ -81,3 +84,21 @@ def test_add_activity_records_activity_added_event():
         end_datetime=activity.end_datetime,
         occurred_at=NOW,
     )
+
+
+def test_add_activity_records_no_event_when_destination_rejects_it():
+    journey, destination, _ = _arrange()
+    activity = Activity.create(
+        name="Sintra",
+        description="Tagesausflug",
+        location=ActivityLocation(osm_id=654322, type=OsmType.NODE),
+        start_datetime=datetime(2030, 1, 6, 9, 0, tzinfo=UTC),
+        end_datetime=datetime(2030, 1, 6, 12, 0, tzinfo=UTC),
+    )
+    event_count = len(journey.events)
+
+    with pytest.raises(InvalidActivityTimeframe):
+        journey.add_activity(destination.id, activity, now=NOW)
+
+    assert destination.activities == ()
+    assert len(journey.events) == event_count
